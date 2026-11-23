@@ -42,11 +42,17 @@ export const RightPanel: React.FC<RightPanelProps> = ({
 }) => {
   const [filterCategory, setFilterCategory] = useState<string>('all');
 
+  const countAmazon = creatives.filter(c => c.category === 'amazon-retail').length;
+  const countMeli = creatives.filter(c => c.category === 'meli-retail').length;
+  const countSocial = creatives.filter(c => c.category === 'social-vertical').length;
+  const countFeed = creatives.filter(c => c.category === 'feed-carousel').length;
+  const countDisplay = creatives.filter(c => c.category === 'display-banners').length;
+
   const filteredCreatives = filterCategory === 'all'
     ? creatives
     : creatives.filter(c => c.category === filterCategory);
 
-  const showVideo = filterCategory === 'all' || filterCategory === 'video';
+  const showVideo = filterCategory === 'all' || filterCategory === 'video' || filterCategory === 'amazon-retail';
 
   return (
     <div className="flex-1 h-full bg-[#0f1013] flex flex-col overflow-y-auto">
@@ -65,6 +71,30 @@ export const RightPanel: React.FC<RightPanelProps> = ({
             }`}
           >
             Todos ({creatives.length + 1})
+          </button>
+
+          <button
+            onClick={() => setFilterCategory('amazon-retail')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center space-x-1.5 ${
+              filterCategory === 'amazon-retail'
+                ? 'bg-amber-600 text-white shadow-md shadow-amber-600/20'
+                : 'bg-white/5 text-gray-300 hover:bg-white/10'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full bg-amber-400" />
+            <span>Amazon Ads ({countAmazon})</span>
+          </button>
+
+          <button
+            onClick={() => setFilterCategory('meli-retail')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center space-x-1.5 ${
+              filterCategory === 'meli-retail'
+                ? 'bg-yellow-600 text-white shadow-md shadow-yellow-600/20'
+                : 'bg-white/5 text-gray-300 hover:bg-white/10'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full bg-yellow-400" />
+            <span>Mercado Libre ({countMeli})</span>
           </button>
 
           <button
@@ -87,7 +117,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                 : 'bg-white/5 text-gray-300 hover:bg-white/10'
             }`}
           >
-            Social Vertical 9:16 (4)
+            Social Vertical ({countSocial})
           </button>
 
           <button
@@ -98,18 +128,18 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                 : 'bg-white/5 text-gray-300 hover:bg-white/10'
             }`}
           >
-            Feeds & Carruseles (5)
+            Feeds & Carruseles ({countFeed})
           </button>
 
           <button
             onClick={() => setFilterCategory('display-banners')}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
               filterCategory === 'display-banners'
-                ? 'bg-amber-600 text-white shadow-md shadow-amber-600/20'
+                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
                 : 'bg-white/5 text-gray-300 hover:bg-white/10'
             }`}
           >
-            Google Display Banners (3)
+            Google Display ({countDisplay})
           </button>
         </div>
 

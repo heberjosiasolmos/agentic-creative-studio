@@ -173,7 +173,19 @@ export const CreativeCard: React.FC<CreativeCardProps> = ({
 
       {/* Footer Info & Model tag */}
       <div className="mt-2 pt-2 border-t border-white/5 flex items-center justify-between text-[11px] text-gray-400">
-        <span className="font-mono text-[10px]">{creative.dimensions}</span>
+        <div className="flex items-center space-x-1.5 font-mono text-[10px]">
+          <span>{creative.dimensions}</span>
+          {creative.asinOrMla && (
+            <span className="text-[9px] px-1 py-0.2 rounded bg-white/5 text-gray-300 border border-white/10" title="Item ID en marketplace">
+              {creative.asinOrMla.startsWith('MLM') ? 'MLA: ' : 'ASIN: '}{creative.asinOrMla}
+            </span>
+          )}
+          {creative.targetAcos && (
+            <span className="text-[9px] px-1 py-0.2 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20" title="ACOS Objetivo">
+              ACOS {creative.targetAcos}%
+            </span>
+          )}
+        </div>
 
         <span className={`flex items-center space-x-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${
           modelUsed === 'Nano Banana'

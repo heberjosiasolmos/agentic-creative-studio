@@ -14,7 +14,8 @@ import { DriveModal } from './components/DriveModal';
 import { EmailModal } from './components/EmailModal';
 import { DetailModal } from './components/DetailModal';
 import { CreateClientModal } from './components/CreateClientModal';
-import { BrandProduct, DeploymentRecord } from './types';
+import { AuthModal, getStoredAuthUser, saveAuthUser } from './components/AuthModal';
+import { BrandProduct, DeploymentRecord, AuthUser } from './types';
 import { loadStoredAnalytics, saveAnalyticsToStorage, DEFAULT_ANALYTICS, generateDefaultAnalyticsForBrand } from './data/defaultAnalytics';
 import { loadStoredDeployments, saveDeploymentsToStorage, DEFAULT_DEPLOYMENTS } from './data/defaultDeployments';
 
@@ -37,18 +38,31 @@ export const App: React.FC = () => {
   const [currentStep, setCurrentStep] = useState<StepNumber>(1);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [version, setVersion] = useState<'v1' | 'v2'>('v1');
-  const [urlContext, setUrlContext] = useState<string>(INITIAL_URL);
+  const [brands, setBrands] = useState<FullBrandContext[]>(() => loadStoredBrands());
+  const [activeBrandId, setActiveBrandId] = useState<string>(() => {
+    const stored = loadStoredBrands();
+    return stored[0]?.id || 'brand-naos';
+  });
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => getStoredAuthUser());
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(() => {
+    if (typeof window !== 'undefined' && (window.location.hash.includes('auth') || window.location.hash.includes('login'))) {
+      return true;
+    }
+    return false;
+  });
+
+  const [urlContext, setUrlContext] = useState<string>(() => {
+    const stored = loadStoredBrands();
+    return `https://${stored[0]?.domain || 'bioderma.mx'}`;
+  });
   const [activePrompt, setActivePrompt] = useState<string>(STEP_PRESETS[1].prompt);
   const [selectedCreative, setSelectedCreative] = useState<CreativeFormat | null>(() => {
     if (typeof window !== 'undefined' && window.location.hash.includes('detail')) {
-      return generateDynamicCreatives(brandContextToProfile(DEFAULT_BRANDS[0])).creatives[0];
+      const stored = loadStoredBrands();
+      return generateDynamicCreatives(brandContextToProfile(stored[0] || DEFAULT_BRANDS[0])).creatives[0];
     }
     return null;
   });
-
-  // Brand Vault state
-  const [brands, setBrands] = useState<FullBrandContext[]>(() => loadStoredBrands());
-  const [activeBrandId, setActiveBrandId] = useState<string>('brand-lumiere');
 
   // Analytics state (Fase 2)
   const [analytics, setAnalytics] = useState(() => loadStoredAnalytics());
@@ -444,6 +458,12 @@ export const App: React.FC = () => {
         version={version}
         onToggleVersion={handleToggleVersion}
         onOpenCampaignLauncher={() => setIsCampaignModalOpen(true)}
+        currentUser={currentUser}
+        onOpenAuth={() => setIsAuthModalOpen(true)}
+        onLogout={() => {
+          setCurrentUser(null);
+          saveAuthUser(null);
+        }}
       />
 
       {/* Main Single-Screen Content View */}
@@ -588,6 +608,21 @@ export const App: React.FC = () => {
         }}
         onCreateClient={handleCreateBrand}
         initialDomain={urlContext}
+      />
+
+      {/* SaaS Authentication Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        currentUser={currentUser}
+        onLogin={(user) => {
+          setCurrentUser(user);
+          saveAuthUser(user);
+        }}
+        onLogout={() => {
+          setCurrentUser(null);
+          saveAuthUser(null);
+        }}
       />
 
     </div>

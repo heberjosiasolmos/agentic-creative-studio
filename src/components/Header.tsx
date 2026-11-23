@@ -1,5 +1,5 @@
 import React from 'react';
-import { StepNumber, ActiveView } from '../types';
+import { StepNumber, ActiveView, AuthUser } from '../types';
 import { 
   Sparkles, 
   Layers, 
@@ -13,7 +13,10 @@ import {
   LayoutGrid,
   BarChart3,
   Rocket,
-  UserCheck
+  UserCheck,
+  User,
+  ShieldCheck,
+  Lock
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -32,6 +35,9 @@ interface HeaderProps {
   version: 'v1' | 'v2';
   onToggleVersion: () => void;
   onOpenCampaignLauncher?: () => void;
+  currentUser?: AuthUser | null;
+  onOpenAuth?: () => void;
+  onLogout?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -49,7 +55,10 @@ export const Header: React.FC<HeaderProps> = ({
   emailReady,
   version,
   onToggleVersion,
-  onOpenCampaignLauncher
+  onOpenCampaignLauncher,
+  currentUser,
+  onOpenAuth,
+  onLogout
 }) => {
   return (
     <header className="h-16 border-b border-[#282a2c] bg-[#131314]/95 backdrop-blur-md px-5 flex items-center justify-between shrink-0 select-none z-30">
@@ -271,6 +280,43 @@ export const Header: React.FC<HeaderProps> = ({
             title="Restablecer Sesión y Parámetros"
           >
             <RotateCcw className="w-4 h-4" />
+          </button>
+        )}
+
+        {/* SaaS User Profile & Auth Trigger */}
+        <div className="h-6 w-[1px] bg-white/10 mx-1 hidden sm:block" />
+
+        {currentUser ? (
+          <button
+            onClick={onOpenAuth}
+            className="flex items-center space-x-2 p-1 pl-2 pr-2.5 rounded-xl bg-[#1e2024] hover:bg-[#26282e] border border-white/10 hover:border-blue-500/30 transition text-left group"
+            title="Administrar perfil SaaS y conexiones de agencia"
+          >
+            <img 
+              src={currentUser.avatarUrl} 
+              alt={currentUser.name}
+              className="w-7 h-7 rounded-lg object-cover border border-white/20 shrink-0" 
+            />
+            <div className="hidden lg:block min-w-0">
+              <p className="text-[11px] font-semibold text-gray-200 group-hover:text-blue-300 leading-tight truncate">
+                {currentUser.name}
+              </p>
+              <div className="flex items-center space-x-1">
+                <span className="text-[9px] font-mono uppercase text-blue-400 font-bold">
+                  {currentUser.role === 'creative_lead' ? 'Lead Creative' : currentUser.role === 'admin' ? 'Admin' : 'Brand Mgr'}
+                </span>
+                <span className="text-[9px] text-gray-500">•</span>
+                <span className="text-[9px] text-gray-400 truncate">{currentUser.agency}</span>
+              </div>
+            </div>
+          </button>
+        ) : (
+          <button
+            onClick={onOpenAuth}
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 text-xs font-semibold transition"
+          >
+            <Lock className="w-3.5 h-3.5" />
+            <span>Acceso SaaS</span>
           </button>
         )}
       </div>

@@ -1,13 +1,28 @@
 export type StepNumber = 1 | 2 | 3;
 export type ActiveView = 'studio' | 'vault' | 'analytics' | 'dispatch';
 
+// ----------------------------------------------------
+// SAAS AUTHENTICATION & MULTI-TENANT ROLES
+// ----------------------------------------------------
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: 'admin' | 'creative_lead' | 'client_manager';
+  agency: string; // e.g. "Mindgruve México"
+  avatarUrl: string;
+  assignedBrands?: string[];
+  token: string;
+  createdAt: string;
+}
+
 export interface CreativeFormat {
   id: string;
   name: string;
-  channel: 'Instagram' | 'TikTok' | 'YouTube' | 'Google Display' | 'Facebook' | 'Pinterest' | 'LinkedIn' | 'Meta';
+  channel: 'Instagram' | 'TikTok' | 'YouTube' | 'Google Display' | 'Facebook' | 'Pinterest' | 'LinkedIn' | 'Meta' | 'Amazon Ads' | 'Mercado Libre' | 'Amazon DSP';
   aspectRatio: string;
   dimensions: string;
-  category: 'social-vertical' | 'feed-carousel' | 'display-banners';
+  category: 'social-vertical' | 'feed-carousel' | 'display-banners' | 'amazon-retail' | 'meli-retail';
   headlineV1: string;
   headlineV2: string;
   subheadlineV1: string;
@@ -28,6 +43,11 @@ export interface CreativeFormat {
   model: 'Imagen 3' | 'Nano Banana';
   fileSize: string;
   drivePath: string;
+  retailPlatform?: 'Amazon Ads' | 'Mercado Libre' | 'Omnichannel';
+  asinOrMla?: string;
+  retailAdFormat?: 'Sponsored Brands' | 'Sponsored Display' | 'Sponsored Products' | 'Brand Ads Header' | 'Product Ads' | 'Video In-Feed';
+  targetAcos?: number;
+  historicalRoas?: number;
   predictiveScoreV1?: number; // 0-100
   predictiveScoreV2?: number; // 0-100
   predictedRoasV1?: number; // e.g. 4.2
@@ -93,6 +113,9 @@ export interface BrandProduct {
   name: string;
   sku: string;
   asin?: string;
+  mlaId?: string; // Mercado Libre Item ID (e.g. MLM123456789)
+  buyBoxWinner?: boolean;
+  topConvertingSearchTerms?: string[];
   category: string;
   price: number;
   marginPercent: number;
@@ -153,7 +176,26 @@ export interface FullBrandContext {
   platformConnections?: PlatformConnection[];
 }
 
-export type AdPlatformType = 'google_ads' | 'meta_ads' | 'tiktok_ads' | 'amazon_ads' | 'shopify';
+export type AdPlatformType = 'google_ads' | 'meta_ads' | 'tiktok_ads' | 'amazon_ads' | 'meli_ads' | 'shopify' | 'sightline_dw';
+
+export interface DWMetricRecord {
+  id: string;
+  date: string;
+  clientDatabase: string; // e.g. "retail_media_dw"
+  advertiserId: string; // e.g. "NAOS_MEX_AMS" or "MLM_MGAE"
+  source: 'AMS_AMZ' | 'DSP_AMZ' | 'MELI';
+  dataSourceType: 'CAMPAIGN' | 'PRODUCT' | 'SEARCH_TERM';
+  campaignName: string;
+  asinOrMla?: string;
+  impressions: number;
+  clicks: number;
+  spend: number;
+  attributedSales14d: number;
+  acos: number; // e.g. 18.5%
+  roas: number; // e.g. 5.4x
+  cpc: number; // USD
+  topSearchTerms?: string[];
+}
 
 export interface PlatformConnection {
   platform: AdPlatformType;
@@ -232,6 +274,9 @@ export interface StrategicInsight {
 export interface BrandAnalyticsData {
   brandId: string;
   blendedRoas: number;
+  blendedAcos?: number; // e.g. 19.8%
+  blendedTacos?: number; // e.g. 9.2%
+  attributedSales14d?: number;
   totalSpend: number;
   totalRevenue: number;
   avgCpa: number;
@@ -241,6 +286,9 @@ export interface BrandAnalyticsData {
   creatives: CreativePerformanceItem[];
   searchTerms: SearchTermInsight[];
   aiStrategicInsights: StrategicInsight[];
+  dwRecords?: DWMetricRecord[];
+  dwLastSync?: string;
+  dwConnected?: boolean;
 }
 
 // ----------------------------------------------------
