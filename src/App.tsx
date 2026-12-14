@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { StepNumber, CreativeFormat, AgentLog, ActiveView, FullBrandContext } from './types';
+import { StepNumber, CreativeFormat, AgentLog, ActiveView, FullBrandContext, ClientSweepResult } from './types';
 import { INITIAL_URL, STEP_PRESETS } from './data/mockCreatives';
 import { loadStoredBrands, saveBrandsToStorage, DEFAULT_BRANDS } from './data/defaultBrands';
-import { parseBrandFromUrl, generateDynamicCreatives, brandContextToProfile } from './utils/brandEngine';
+import { parseBrandFromUrl, generateDynamicCreatives, brandContextToProfile, runPortfolioSweep, ALL_GENERATION_MODELS } from './utils/brandEngine';
 import { Header } from './components/Header';
 import { LeftPanel } from './components/LeftPanel';
 import { RightPanel } from './components/RightPanel';
+import { PortfolioSweep } from './components/PortfolioSweep';
 import { BrandVault } from './components/BrandVault';
 import { PerformanceHub } from './components/PerformanceHub';
 import { ApprovalHub } from './components/ApprovalHub';
@@ -22,6 +23,7 @@ import { loadStoredDeployments, saveDeploymentsToStorage, DEFAULT_DEPLOYMENTS } 
 export const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ActiveView>(() => {
     if (typeof window !== 'undefined') {
+      if (window.location.hash.startsWith('#sweep')) return 'sweep';
       if (window.location.hash.startsWith('#vault')) return 'vault';
       if (window.location.hash.startsWith('#analytics')) return 'analytics';
       if (window.location.hash.startsWith('#approval') || window.location.hash.startsWith('#dispatch')) return 'dispatch';
@@ -32,7 +34,7 @@ export const App: React.FC = () => {
   const handleViewChange = (v: ActiveView) => {
     setCurrentView(v);
     if (typeof window !== 'undefined') {
-      window.location.hash = v === 'vault' ? '#vault' : v === 'analytics' ? '#analytics' : v === 'dispatch' ? '#dispatch' : '';
+      window.location.hash = v === 'sweep' ? '#sweep' : v === 'vault' ? '#vault' : v === 'analytics' ? '#analytics' : v === 'dispatch' ? '#dispatch' : '';
     }
   };
   const [currentStep, setCurrentStep] = useState<StepNumber>(1);
@@ -67,6 +69,13 @@ export const App: React.FC = () => {
   // Analytics state (Fase 2)
   const [analytics, setAnalytics] = useState(() => loadStoredAnalytics());
 
+  // Multi-Client Sweep state (Fase 5: Primer barrido con todos los modelos sobre los 16 clientes)
+  const [sweepResults, setSweepResults] = useState<ClientSweepResult[]>(() =>
+    runPortfolioSweep(loadStoredBrands(), loadStoredAnalytics(), ALL_GENERATION_MODELS)
+  );
+  const [modalBrandName, setModalBrandName] = useState<string | null>(null);
+  const [modalVersionOverride, setModalVersionOverride] = useState<'v1' | 'v2' | null>(null);
+
   // Deployments state (Fase 4)
   const [deployments, setDeployments] = useState<DeploymentRecord[]>(() => loadStoredDeployments());
 
@@ -91,7 +100,7 @@ export const App: React.FC = () => {
 
   // Active analytics for current brand (Fase 2)
   const activeAnalytics = useMemo(() => {
-    return analytics[activeBrandId] || DEFAULT_ANALYTICS['brand-lumiere'];
+    return analytics[activeBrandId] || DEFAULT_ANALYTICS['brand-naos'] || Object.values(DEFAULT_ANALYTICS)[0];
   }, [analytics, activeBrandId]);
 
   // Compute dynamic brand profile: if urlContext matches an existing brand in vault, use its full context!
@@ -265,6 +274,7 @@ export const App: React.FC = () => {
     const newBrands = brands.map(b => b.id === updatedBrand.id ? updatedBrand : b);
     setBrands(newBrands);
     saveBrandsToStorage(newBrands);
+    setSweepResults(runPortfolioSweep(newBrands, analytics, ALL_GENERATION_MODELS));
     addLog('Brand Vault Engine', `Configuración y guardrails actualizados para ${updatedBrand.name}.`, 'success');
   };
 
@@ -278,6 +288,7 @@ export const App: React.FC = () => {
     const updatedAnalytics = { ...analytics, [newBrand.id]: newBrandAnalytics };
     setAnalytics(updatedAnalytics);
     saveAnalyticsToStorage(updatedAnalytics);
+    setSweepResults(runPortfolioSweep(updatedBrands, updatedAnalytics, ALL_GENERATION_MODELS));
 
     setActiveBrandId(newBrand.id);
     setUrlContext(`https://${newBrand.domain}`);
@@ -297,6 +308,7 @@ export const App: React.FC = () => {
     if (remaining.length === 0) return;
     setBrands(remaining);
     saveBrandsToStorage(remaining);
+    setSweepResults(runPortfolioSweep(remaining, analytics, ALL_GENERATION_MODELS));
 
     if (activeBrandId === brandId) {
       const nextBrand = remaining[0];
@@ -314,6 +326,9 @@ export const App: React.FC = () => {
   const handleRestoreDefaults = () => {
     setBrands(DEFAULT_BRANDS);
     saveBrandsToStorage(DEFAULT_BRANDS);
+    setAnalytics(DEFAULT_ANALYTICS);
+    saveAnalyticsToStorage(DEFAULT_ANALYTICS);
+    setSweepResults(runPortfolioSweep(DEFAULT_BRANDS, DEFAULT_ANALYTICS, ALL_GENERATION_MODELS));
     addLog('Brand Vault Engine', 'Se han restaurado los valores predeterminados del Brand Vault.', 'info');
   };
 
@@ -446,6 +461,7 @@ export const App: React.FC = () => {
         currentView={currentView}
         onChangeView={handleViewChange}
         activeBrandName={brandProfile.name}
+        connectedClientsCount={brands.length}
         currentStep={currentStep}
         isGenerating={isGenerating}
         onSelectStep={(step) => handleExecutePrompt(STEP_PRESETS[step].prompt, step)}
@@ -505,6 +521,34 @@ export const App: React.FC = () => {
             brandName={brandProfile.name}
           />
         </div>
+      ) : currentView === 'sweep' ? (
+        /* Portfolio Multi-Client & Multi-Model Sweep (Fase 5) */
+        <PortfolioSweep
+          brands={brands}
+          analyticsMap={analytics}
+          sweepResults={sweepResults}
+          onUpdateSweepResults={setSweepResults}
+          onOpenClientInStudio={(brandId, vMode = 'v2') => {
+            setActiveBrandId(brandId);
+            const found = brands.find(b => b.id === brandId);
+            if (found) setUrlContext(`https://${found.domain}`);
+            setVersion(vMode);
+            setCurrentStep(vMode === 'v2' ? 2 : 1);
+            handleViewChange('studio');
+          }}
+          onInspectCreative={(creative, brandId, vMode = 'v2') => {
+            const found = brands.find(b => b.id === brandId);
+            setModalBrandName(found?.name || null);
+            setModalVersionOverride(vMode);
+            setSelectedCreative(creative);
+          }}
+          onSendToApproval={(brandId) => {
+            setActiveBrandId(brandId);
+            const found = brands.find(b => b.id === brandId);
+            if (found) setUrlContext(`https://${found.domain}`);
+            handleViewChange('dispatch');
+          }}
+        />
       ) : currentView === 'vault' ? (
         /* Brand Knowledge Vault (Context Hub) */
         <BrandVault
@@ -580,14 +624,16 @@ export const App: React.FC = () => {
 
       <DetailModal
         creative={selectedCreative || (typeof window !== 'undefined' && window.location.hash.includes('detail') ? creatives[0] : null)}
-        version={version}
+        version={modalVersionOverride || version}
         onClose={() => {
           setSelectedCreative(null);
+          setModalBrandName(null);
+          setModalVersionOverride(null);
           if (typeof window !== 'undefined' && window.location.hash.includes('detail')) {
             window.location.hash = '';
           }
         }}
-        brandName={brandProfile.name}
+        brandName={modalBrandName || brandProfile.name}
       />
 
       <CampaignLauncherModal

@@ -115,6 +115,20 @@ export const CreativeCard: React.FC<CreativeCardProps> = ({
           </span>
         </div>
 
+        {/* Real Product Packshot Cutout when available on Retail Media cards */}
+        {creative.productHeroImage && !isWideBanner && (
+          <div className={`absolute right-3 top-9 w-14 h-14 rounded-lg shadow-xl border border-white/30 z-10 overflow-hidden flex items-center justify-center ${
+            creative.productHeroImage.includes('m.media-amazon.com') ? 'bg-white p-1' : 'bg-black/40'
+          }`}>
+            <img
+              src={creative.productHeroImage}
+              alt={headline}
+              loading="lazy"
+              className={`w-full h-full ${creative.productHeroImage.includes('m.media-amazon.com') ? 'object-contain' : 'object-cover'}`}
+            />
+          </div>
+        )}
+
         {/* Wide Banner Layout */}
         {isWideBanner ? (
           <div className="relative z-10 flex items-center justify-between mt-auto">

@@ -103,7 +103,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ video, version }) => {
           muted={isMuted}
           preload="auto"
           poster={version === 'v2' 
-            ? "https://images.unsplash.com/photo-1608248597359-598284534720?auto=format&fit=crop&w=600&h=1000&q=80"
+            ? "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&h=1000&q=80"
             : "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&h=1000&q=80"
           }
           onTimeUpdate={handleTimeUpdate}

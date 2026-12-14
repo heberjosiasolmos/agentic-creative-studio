@@ -770,25 +770,23 @@ export const PerformanceHub: React.FC<PerformanceHubProps> = ({
 
               <div className="p-4 rounded-xl bg-[#0b0c0e] border border-white/5 font-mono text-xs text-gray-300 overflow-x-auto leading-relaxed shadow-inner">
                 <span className="text-purple-400">SELECT</span><br />
-                &nbsp;&nbsp;f.date,<br />
-                &nbsp;&nbsp;a.account_name <span className="text-purple-400">AS</span> advertiser,<br />
+                &nbsp;&nbsp;<span className="text-blue-400">DATE_FORMAT</span>(<span className="text-blue-400">MAX</span>(f.date), <span className="text-emerald-400">'%Y-%m-%d'</span>) <span className="text-purple-400">AS</span> max_date,<br />
+                &nbsp;&nbsp;a.name <span className="text-purple-400">AS</span> advertiser,<br />
                 &nbsp;&nbsp;f.source,<br />
-                &nbsp;&nbsp;f.data_source_type,<br />
-                &nbsp;&nbsp;c.campaign_name,<br />
-                &nbsp;&nbsp;p.asin,<br />
+                &nbsp;&nbsp;c.name <span className="text-purple-400">AS</span> campaign_name,<br />
                 &nbsp;&nbsp;<span className="text-blue-400">SUM</span>(f.impressions) <span className="text-purple-400">AS</span> total_impressions,<br />
-                &nbsp;&nbsp;<span className="text-blue-400">SUM</span>(f.clicks) <span className="text-purple-400">AS</span> total_clicks,<br />
-                &nbsp;&nbsp;<span className="text-blue-400">SUM</span>(f.cost) <span className="text-purple-400">AS</span> spend_mxn,<br />
-                &nbsp;&nbsp;<span className="text-blue-400">SUM</span>(f.purchases_14d) <span className="text-purple-400">AS</span> attributed_sales_14d,<br />
-                &nbsp;&nbsp;<span className="text-blue-400">ROUND</span>((<span className="text-blue-400">SUM</span>(f.cost) / <span className="text-blue-400">NULLIF</span>(<span className="text-blue-400">SUM</span>(f.purchases_14d), 0)) * 100, 2) <span className="text-purple-400">AS</span> acos_pct,<br />
-                &nbsp;&nbsp;<span className="text-blue-400">ROUND</span>(<span className="text-blue-400">SUM</span>(f.purchases_14d) / <span className="text-blue-400">NULLIF</span>(<span className="text-blue-400">SUM</span>(f.cost), 0), 2) <span className="text-purple-400">AS</span> roas<br />
+                &nbsp;&nbsp;<span className="text-blue-400">SUM</span>(<span className="text-blue-400">COALESCE</span>(f.total_clicks, f.click_throughs, 0)) <span className="text-purple-400">AS</span> total_clicks,<br />
+                &nbsp;&nbsp;<span className="text-blue-400">ROUND</span>(<span className="text-blue-400">SUM</span>(f.total_cost), 2) <span className="text-purple-400">AS</span> spend_mxn,<br />
+                &nbsp;&nbsp;<span className="text-blue-400">ROUND</span>(<span className="text-blue-400">SUM</span>(<span className="text-blue-400">COALESCE</span>(f.sales_14d, f.sales, f.total_sales, 0)), 2) <span className="text-purple-400">AS</span> attributed_sales,<br />
+                &nbsp;&nbsp;<span className="text-blue-400">ROUND</span>((<span className="text-blue-400">SUM</span>(f.total_cost) / <span className="text-blue-400">NULLIF</span>(<span className="text-blue-400">SUM</span>(<span className="text-blue-400">COALESCE</span>(f.sales_14d, f.sales, f.total_sales)), 0)) * 100, 2) <span className="text-purple-400">AS</span> acos_pct,<br />
+                &nbsp;&nbsp;<span className="text-blue-400">ROUND</span>(<span className="text-blue-400">SUM</span>(<span className="text-blue-400">COALESCE</span>(f.sales_14d, f.sales, f.total_sales)) / <span className="text-blue-400">NULLIF</span>(<span className="text-blue-400">SUM</span>(f.total_cost), 0), 2) <span className="text-purple-400">AS</span> roas<br />
                 <span className="text-purple-400">FROM</span> retail_media_dw.fact_metrics f<br />
                 <span className="text-purple-400">JOIN</span> retail_media_dw.dimension_advertiser a <span className="text-purple-400">ON</span> f.advertiser_id = a.id<br />
                 <span className="text-purple-400">LEFT JOIN</span> retail_media_dw.dimension_campaign c <span className="text-purple-400">ON</span> f.campaign_id = c.id<br />
-                <span className="text-purple-400">LEFT JOIN</span> retail_media_dw.dimension_product p <span className="text-purple-400">ON</span> f.product_id = p.id<br />
-                <span className="text-purple-400">WHERE</span> a.account_name <span className="text-purple-400">LIKE</span> <span className="text-emerald-400">'%{activeBrand.name.split(' ')[0]}%'</span><br />
-                &nbsp;&nbsp;<span className="text-purple-400">AND</span> f.date &gt;= <span className="text-blue-400">DATE_SUB</span>(<span className="text-blue-400">CURRENT_DATE</span>, <span className="text-purple-400">INTERVAL</span> 14 <span className="text-purple-400">DAY</span>)<br />
-                <span className="text-purple-400">GROUP BY</span> f.date, a.account_name, f.source, f.data_source_type, c.campaign_name, p.asin<br />
+                <span className="text-purple-400">WHERE</span> f.source <span className="text-purple-400">IN</span> (<span className="text-emerald-400">'AMS_AMZ'</span>, <span className="text-emerald-400">'DSP_AMZ'</span>, <span className="text-emerald-400">'MELI'</span>)<br />
+                &nbsp;&nbsp;<span className="text-purple-400">AND</span> f.data_source_type = <span className="text-emerald-400">'CAMPAIGN'</span><br />
+                &nbsp;&nbsp;<span className="text-purple-400">AND</span> f.date &gt;= <span className="text-blue-400">DATE_SUB</span>(<span className="text-blue-400">CURDATE</span>(), <span className="text-purple-400">INTERVAL</span> 30 <span className="text-purple-400">DAY</span>)<br />
+                <span className="text-purple-400">GROUP BY</span> a.name, f.source, c.name<br />
                 <span className="text-purple-400">ORDER BY</span> spend_mxn <span className="text-purple-400">DESC</span>;
               </div>
             </div>

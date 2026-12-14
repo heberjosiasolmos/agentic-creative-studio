@@ -16,13 +16,15 @@ import {
   UserCheck,
   User,
   ShieldCheck,
-  Lock
+  Lock,
+  Zap
 } from 'lucide-react';
 
 interface HeaderProps {
   currentView: ActiveView;
   onChangeView: (view: ActiveView) => void;
   activeBrandName: string;
+  connectedClientsCount?: number;
   currentStep: StepNumber;
   isGenerating: boolean;
   onSelectStep: (step: StepNumber) => void;
@@ -44,6 +46,7 @@ export const Header: React.FC<HeaderProps> = ({
   currentView,
   onChangeView,
   activeBrandName,
+  connectedClientsCount = 16,
   currentStep,
   isGenerating,
   onSelectStep,
@@ -85,23 +88,38 @@ export const Header: React.FC<HeaderProps> = ({
 
         <div className="h-7 w-[1px] bg-white/10 hidden md:block" />
 
-        {/* View Switcher: Studio vs Brand Vault */}
+        {/* View Switcher: Studio, Sweep, Brand Vault, Performance, Dispatch */}
         <div className="flex items-center bg-[#1e1f20] p-1 rounded-xl border border-white/10 shadow-inner">
           <button
             onClick={() => onChangeView('studio')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
               currentView === 'studio'
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
                 : 'text-gray-400 hover:text-white hover:bg-white/5'
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            <span>Creative Studio</span>
+            <span>Studio</span>
+          </button>
+
+          <button
+            onClick={() => onChangeView('sweep')}
+            className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
+              currentView === 'sweep'
+                ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/30'
+                : 'text-gray-400 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5" />
+            <span>Barrido Global</span>
+            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 hidden xl:inline">
+              {connectedClientsCount} DW
+            </span>
           </button>
 
           <button
             onClick={() => onChangeView('vault')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
               currentView === 'vault'
                 ? 'bg-purple-600 text-white shadow-md shadow-purple-600/30'
                 : 'text-gray-400 hover:text-white hover:bg-white/5'
@@ -109,43 +127,41 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <Building2 className="w-3.5 h-3.5" />
             <span>Brand Vault</span>
-            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 ml-1">Context Hub</span>
           </button>
 
           <button
             onClick={() => onChangeView('analytics')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
               currentView === 'analytics'
                 ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
                 : 'text-gray-400 hover:text-white hover:bg-white/5'
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
-            <span>Performance Hub</span>
-            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 ml-1">Live ROAS</span>
+            <span>Performance</span>
+            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 hidden xl:inline">DW</span>
           </button>
 
           <button
             onClick={() => onChangeView('dispatch')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
               currentView === 'dispatch'
                 ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md shadow-purple-600/30'
                 : 'text-gray-400 hover:text-white hover:bg-white/5'
             }`}
           >
             <UserCheck className="w-3.5 h-3.5" />
-            <span>Aprobación & Despacho</span>
-            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 ml-1">Fase 4</span>
+            <span>Aprobación</span>
           </button>
         </div>
       </div>
 
-      {/* 3 Interactive Demo Steps (Visible when in Studio mode) */}
+      {/* 3 Interactive Demo Steps (Visible when in Studio mode on wide screens; also accessible in LeftPanel) */}
       {currentView === 'studio' ? (
-        <div className="flex items-center bg-[#1e1f20] p-1 rounded-xl border border-[#3c4043]/60 shadow-inner">
+        <div className="hidden 2xl:flex items-center bg-[#1e1f20] p-1 rounded-xl border border-[#3c4043]/60 shadow-inner">
           <button
             onClick={() => onSelectStep(1)}
-            className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
               currentStep === 1
                 ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
                 : currentStep > 1
@@ -158,14 +174,14 @@ export const Header: React.FC<HeaderProps> = ({
             ) : (
               <span className="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center font-bold">1</span>
             )}
-            <span>1. Generar 12 Ads + Video (10s)</span>
+            <span>1. Generar 12+1</span>
           </button>
 
-          <div className="w-4 h-[1px] bg-gray-700/50 mx-1" />
+          <div className="w-2.5 h-[1px] bg-gray-700/50 mx-1" />
 
           <button
             onClick={() => onSelectStep(2)}
-            className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
               currentStep === 2
                 ? 'bg-amber-600 text-white shadow-md shadow-amber-600/30'
                 : currentStep > 2
@@ -178,37 +194,26 @@ export const Header: React.FC<HeaderProps> = ({
             ) : (
               <span className="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center font-bold">2</span>
             )}
-            <span>2. Feedback de Cliente</span>
+            <span>2. Nano Banana (v2)</span>
           </button>
 
-          <div className="w-4 h-[1px] bg-gray-700/50 mx-1" />
+          <div className="w-2.5 h-[1px] bg-gray-700/50 mx-1" />
 
           <button
             onClick={() => onSelectStep(3)}
-            className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${
               currentStep === 3
                 ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
                 : 'text-gray-400 hover:text-gray-200'
             }`}
           >
             <span className="w-4 h-4 rounded-full bg-white/20 text-[10px] flex items-center justify-center font-bold">3</span>
-            <span>3. Clasificar, Drive & Email</span>
+            <span>3. Drive & Email</span>
           </button>
         </div>
-      ) : currentView === 'vault' ? (
-        <div className="hidden lg:flex items-center space-x-2 text-xs text-purple-300 bg-purple-500/10 border border-purple-500/20 px-3.5 py-1.5 rounded-xl">
-          <Building2 className="w-3.5 h-3.5" />
-          <span>Editando Contexto & Guardrails para <strong>{activeBrandName}</strong></span>
-        </div>
-      ) : currentView === 'analytics' ? (
-        <div className="hidden lg:flex items-center space-x-2 text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-1.5 rounded-xl">
-          <BarChart3 className="w-3.5 h-3.5" />
-          <span>Telemetría de Rendimiento & ROAS para <strong>{activeBrandName}</strong></span>
-        </div>
       ) : (
-        <div className="hidden lg:flex items-center space-x-2 text-xs text-purple-300 bg-purple-500/10 border border-purple-500/20 px-3.5 py-1.5 rounded-xl">
-          <UserCheck className="w-3.5 h-3.5" />
-          <span>Portal de Aprobación & Despacho API para <strong>{activeBrandName}</strong></span>
+        <div className="hidden 2xl:flex items-center space-x-2 text-xs text-gray-300 bg-white/5 border border-white/10 px-3 py-1.5 rounded-xl whitespace-nowrap">
+          <span>Activo: <strong className="text-white">{activeBrandName}</strong></span>
         </div>
       )}
 

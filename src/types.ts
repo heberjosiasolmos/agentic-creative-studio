@@ -1,5 +1,7 @@
 export type StepNumber = 1 | 2 | 3;
-export type ActiveView = 'studio' | 'vault' | 'analytics' | 'dispatch';
+export type ActiveView = 'studio' | 'sweep' | 'vault' | 'analytics' | 'dispatch';
+
+export type GenerationModelId = 'nano_banana' | 'imagen_3' | 'gemini_2_flash' | 'google_veo';
 
 // ----------------------------------------------------
 // SAAS AUTHENTICATION & MULTI-TENANT ROLES
@@ -38,6 +40,7 @@ export interface CreativeFormat {
   accentColorV1: string;
   accentColorV2: string;
   productImg: string;
+  productHeroImage?: string;
   imageUrlV1: string;
   imageUrlV2: string;
   model: 'Imagen 3' | 'Nano Banana';
@@ -356,4 +359,38 @@ export interface AdsPlatformExport {
   summary: string;
   payloadSnippet: string;
   directApiReady: boolean;
+}
+
+// ----------------------------------------------------
+// FASE 5: PORTFOLIO MULTI-CLIENT & MULTI-MODEL SWEEP
+// ----------------------------------------------------
+
+export interface ClientSweepResult {
+  brandId: string;
+  brandName: string;
+  domain: string;
+  industry: FullBrandContext['industry'];
+  dwDatabase: string;
+  dwSources: ('AMS_AMZ' | 'DSP_AMZ' | 'MELI')[];
+  dwMaxDate: string;
+  historicalSpend: number;
+  historicalSales: number;
+  historicalRoas: number;
+  historicalAcos: number;
+  heroProductName: string;
+  heroAsinOrMla: string;
+  heroProductImage: string;
+  modelsExecuted: GenerationModelId[];
+  creatives: CreativeFormat[];
+  video: VideoSpec;
+  nanoBananaVariantsCount: number;
+  imagen3Count: number;
+  veoCount: number;
+  avgPredictiveScore: number;
+  avgPredictedRoas: number;
+  targetAcos: number;
+  topSearchTerm: string;
+  topCampaignName: string;
+  completedAt: string;
+  status: 'completed' | 'running' | 'queued';
 }

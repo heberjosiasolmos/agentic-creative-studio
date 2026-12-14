@@ -1,932 +1,570 @@
-import { BrandAnalyticsData, DWMetricRecord } from '../types';
+import { BrandAnalyticsData, DWMetricRecord, CreativePerformanceItem, SearchTermInsight, StrategicInsight, ChannelMetricSummary } from '../types';
 
-export const DEFAULT_ANALYTICS: Record<string, BrandAnalyticsData> = {
-  // 1. NAOS México (Bioderma) — Direct connection to retail_media_dw
-  'brand-naos': {
-    brandId: 'brand-naos',
-    blendedRoas: 5.43,
-    blendedAcos: 18.4,
-    blendedTacos: 8.7,
-    attributedSales14d: 1450280,
-    totalSpend: 266850,
-    totalRevenue: 1450280,
-    avgCpa: 42.10,
-    avgCtr: 3.84,
-    creativeHealthScore: 88,
-    dwConnected: true,
-    dwLastSync: 'Hoy, 13:25 hrs (CDC Pipeline MySQL RDS retail_media_dw)',
-    channels: [
-      {
-        channel: 'Amazon Ads (AMS_AMZ - SP, SB, SD)',
-        spend: 148500,
-        roas: 5.82,
-        conversions: 3240,
-        activeCreatives: 8,
-        fatiguedCreatives: 1
-      },
-      {
-        channel: 'Amazon DSP (DSP_AMZ - Video & Display)',
-        spend: 78350,
-        roas: 4.95,
-        conversions: 1580,
-        activeCreatives: 4,
-        fatiguedCreatives: 1
-      },
-      {
-        channel: 'Mercado Libre Ads (MELI-711 - Brand & Product Ads)',
-        spend: 40000,
-        roas: 5.25,
-        conversions: 890,
-        activeCreatives: 4,
-        fatiguedCreatives: 0
-      }
-    ],
-    dwRecords: [
-      {
-        id: 'dw-naos-rec-1',
-        date: '2026-11-20',
-        clientDatabase: 'retail_media_dw',
-        advertiserId: 'NAOS México (1777416950448364)',
-        source: 'AMS_AMZ',
-        dataSourceType: 'CAMPAIGN',
-        campaignName: 'MX_AMS_SP_Sensibio_Brand_TopTerms',
-        asinOrMla: 'B000Z61N5W',
-        impressions: 482000,
-        clicks: 19800,
-        spend: 49500,
-        attributedSales14d: 297000,
-        acos: 16.6,
-        roas: 6.00,
-        cpc: 2.50,
-        topSearchTerms: ['agua micelar', 'sensibio h2o bioderma', 'desmaquillante piel sensible']
-      },
-      {
-        id: 'dw-naos-rec-2',
-        date: '2026-11-20',
-        clientDatabase: 'retail_media_dw',
-        advertiserId: 'Bioderma (589209297193229028)',
-        source: 'DSP_AMZ',
-        dataSourceType: 'CAMPAIGN',
-        campaignName: 'MX_DSP_Sensibio_Video_InFeed_16x9',
-        asinOrMla: 'B000Z61N5W',
-        impressions: 890000,
-        clicks: 28400,
-        spend: 42000,
-        attributedSales14d: 218400,
-        acos: 19.2,
-        roas: 5.20,
-        cpc: 1.48,
-        topSearchTerms: ['bioderma sensibio h2o', 'agua micelar dermatologica']
-      },
-      {
-        id: 'dw-naos-rec-3',
-        date: '2026-11-20',
-        clientDatabase: 'retail_media_dw',
-        advertiserId: 'MLM Bioderma (MELI-711)',
-        source: 'MELI',
-        dataSourceType: 'PRODUCT',
-        campaignName: 'MELI_BrandAds_Header_Atoderm_ShowerOil',
-        asinOrMla: 'MLM991823719',
-        impressions: 340000,
-        clicks: 14200,
-        spend: 28000,
-        attributedSales14d: 154000,
-        acos: 18.1,
-        roas: 5.50,
-        cpc: 1.97,
-        topSearchTerms: ['aceite de ducha atoderm', 'bioderma atoderm 1l']
-      }
-    ],
-    creatives: [
-      {
-        id: 'naos-perf-1',
-        formatId: 'amz-sbv-16x9',
-        name: 'Sponsored Brands Video 16:9: Pureza Sensibio H2O',
-        channel: 'Amazon Ads',
-        aspectRatio: '16:9 Landscape',
-        thumbnailUrl: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80',
-        spend: 49500,
-        revenue: 297000,
-        roas: 6.00,
-        ctr: 4.11,
-        cpa: 15.28,
-        impressions: 482000,
-        frequency: 1.9,
-        fatigueScore: 16,
-        status: 'top_performer',
-        winningHook: 'Captura el 99% de impurezas respetando la barrera cutánea (pH 5.5)',
-        recommendedAction: 'Escalar presupuesto en Amazon Search Top-of-Search y adaptar formato a 9:16 para Amazon Inspire',
-        suggestedPrompt: 'Escalar hook ganador de NAOS Bioderma: resaltar macro-gotas de agua micelar, botella con bomba dosificadora y badge Amazon Prime Oficial.'
-      },
-      {
-        id: 'naos-perf-2',
-        formatId: 'meli-brand-header',
-        name: 'Brand Ads Header MELI: Rutina Piel Seca Atoderm',
-        channel: 'Amazon Ads',
-        aspectRatio: '1440x480 Super Banner',
-        thumbnailUrl: 'https://images.unsplash.com/photo-1608248597359-5f284c478431?auto=format&fit=crop&w=600&q=80',
-        spend: 28000,
-        revenue: 154000,
-        roas: 5.50,
-        ctr: 4.18,
-        cpa: 31.46,
-        impressions: 340000,
-        frequency: 2.3,
-        fatigueScore: 22,
-        status: 'scaling',
-        winningHook: '24 horas de nutrición continua para piel muy seca con Atoderm Huile de Douche',
-        recommendedAction: 'Ampliar cobertura a carrusel de Product Ads en Mercado Libre con distintivo Envío Full',
-        suggestedPrompt: 'Generar carrusel Mercado Libre Product Ads para Atoderm 1L con llamada de Envío Full al día siguiente y textura de espuma sedosa.'
-      }
-    ],
-    searchTerms: [
-      {
-        id: 'naos-st-1',
-        term: 'agua micelar sensibio h2o bioderma 500ml',
-        channel: 'Amazon Ads',
-        impressions: 68400,
-        clicks: 7920,
-        ctr: 11.58,
-        roas: 6.42,
-        conversionRate: 14.8,
-        coverageStatus: 'covered',
-        intentCategory: 'problem_solution',
-        suggestedPrompt: 'Crear Sponsored Brand Video enfocado en búsqueda exacta "agua micelar sensibio h2o": resaltar formato 500ml y sello Prime.'
-      },
-      {
-        id: 'naos-st-2',
-        term: 'jabon para dermatitis atopica bebe y adulto',
-        channel: 'Amazon Ads',
-        impressions: 34200,
-        clicks: 2950,
-        ctr: 8.62,
-        roas: 5.80,
-        conversionRate: 11.2,
-        coverageStatus: 'uncovered',
-        intentCategory: 'problem_solution',
-        suggestedPrompt: 'Oportunidad de alta conversión: Atoderm Huile de Douche para búsqueda "jabon dermatitis atopica". Enfatizar aval pediátrico y 1L.'
-      }
-    ],
-    aiStrategicInsights: [
-      {
-        id: 'naos-ins-1',
-        type: 'scale',
-        title: 'Optimización de ACOS en Amazon Sponsored Brands Video',
-        description: 'La campaña de Sensibio H2O mantiene un ACOS de 16.6% (por debajo del objetivo de 18%), liberando $35,000 MXN para reinversión en Top-of-Search.',
-        metricImpact: 'Proyección de +$180,000 MXN en ventas atribuidas de 14 días sin elevar el CPC promedio de $2.50 MXN.',
-        actionLabel: 'Escalar en Creative Studio',
-        promptToExecute: 'Generar variantes de video 16:9 y 9:16 para Sensibio H2O destacando la patente D.A.F. y entrega al día siguiente en Amazon MX.'
-      }
-    ]
-  },
+interface DwClientSeed {
+  brandId: string;
+  brandName: string;
+  dwDatabase: string;
+  dwLastSync: string;
+  heroAsin: string;
+  heroProductName: string;
+  heroImage: string;
+  topCampaignName: string;
+  topCampaignSpend: number;
+  topCampaignSales: number;
+  topCampaignSource: 'AMS_AMZ' | 'DSP_AMZ' | 'MELI';
+  topCreativeName?: string;
+  topCreativeSource?: 'AMS_AMZ' | 'DSP_AMZ' | 'MELI';
+  topSearchTerm: string;
+  channels: {
+    source: 'AMS_AMZ' | 'DSP_AMZ' | 'MELI';
+    label: string;
+    spend: number;
+    sales: number;
+    impressions: number;
+    clicks: number;
+    conversions: number;
+    campaigns: number;
+  }[];
+  blendedTacos: number;
+  creativeHealthScore: number;
+}
 
-  // 2. MGA Entertainment México
-  'brand-mga': {
-    brandId: 'brand-mga',
-    blendedRoas: 6.12,
-    blendedAcos: 16.3,
-    blendedTacos: 7.2,
-    attributedSales14d: 2150000,
-    totalSpend: 351300,
-    totalRevenue: 2150000,
-    avgCpa: 58.40,
-    avgCtr: 4.25,
-    creativeHealthScore: 92,
-    dwConnected: true,
-    dwLastSync: 'Hoy, 13:20 hrs (MySQL RDS retail_media_dw: MLM_MGAE)',
-    channels: [
-      {
-        channel: 'Amazon Ads AMS (Sponsored Products & Brands)',
-        spend: 185000,
-        roas: 6.45,
-        conversions: 3100,
-        activeCreatives: 6,
-        fatiguedCreatives: 0
-      },
-      {
-        channel: 'Amazon DSP MX (Video & High-Impact Display)',
-        spend: 96300,
-        roas: 5.60,
-        conversions: 1420,
-        activeCreatives: 4,
-        fatiguedCreatives: 1
-      },
-      {
-        channel: 'Mercado Libre MLM_MGAE (MELI-916)',
-        spend: 70000,
-        roas: 6.00,
-        conversions: 1250,
-        activeCreatives: 4,
-        fatiguedCreatives: 0
-      }
-    ],
-    dwRecords: [
-      {
-        id: 'dw-mga-rec-1',
-        date: '2026-11-20',
-        clientDatabase: 'retail_media_dw',
-        advertiserId: 'MGA ENTERTAINMENT MEXICO (1018070240770483)',
-        source: 'AMS_AMZ',
-        dataSourceType: 'CAMPAIGN',
-        campaignName: 'MX_AMS_SBV_LOL_Neonlicious_Q4',
-        asinOrMla: 'B085B2WXY8',
-        impressions: 720000,
-        clicks: 34500,
-        spend: 86250,
-        attributedSales14d: 560625,
-        acos: 15.38,
-        roas: 6.50,
-        cpc: 2.50,
-        topSearchTerms: ['lol surprise omg', 'muñeca lol sorpresa', 'regalos navidad niñas']
-      }
-    ],
-    creatives: [
-      {
-        id: 'mga-perf-1',
-        formatId: 'amz-sbv-16x9',
-        name: 'Sponsored Brands Video: Unboxing L.O.L. Surprise Neon',
-        channel: 'Amazon Ads',
-        aspectRatio: '16:9 Landscape',
-        thumbnailUrl: 'https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=600&q=80',
-        spend: 86250,
-        revenue: 560625,
-        roas: 6.50,
-        ctr: 4.79,
-        cpa: 27.82,
-        impressions: 720000,
-        frequency: 2.1,
-        fatigueScore: 12,
-        status: 'top_performer',
-        winningHook: '¡Descubre 20 sorpresas de moda neón! Producto 100% Original MGA',
-        recommendedAction: 'Ampliar presupuesto +40% durante temporada de fin de año',
-        suggestedPrompt: 'Crear variaciones de unboxing acelerado para L.O.L. Surprise Neonlicious con luces neón y badges de Tienda Oficial MGA.'
-      }
-    ],
-    searchTerms: [
-      {
-        id: 'mga-st-1',
-        term: 'muñecas lol surprise originales amazon prime',
-        channel: 'Amazon Ads',
-        impressions: 92000,
-        clicks: 12400,
-        ctr: 13.47,
-        roas: 7.10,
-        conversionRate: 18.2,
-        coverageStatus: 'covered',
-        intentCategory: 'problem_solution',
-        suggestedPrompt: 'Alinear creativo con el término "originales amazon prime": destacar sello de autenticidad MGA y envío garantizado al día siguiente.'
-      }
-    ],
-    aiStrategicInsights: [
-      {
-        id: 'mga-ins-1',
-        type: 'scale',
-        title: 'Escalar Campañas de Temporada Navideña en MELI y Amazon',
-        description: 'La categoría Juguetes coleccionables registra un ROAS récord de 6.5x en video Sponsored Brands. Alta demanda de productos originales.',
-        metricImpact: 'Potencial de capturar +$450,000 MXN en venta incremental activando creativos generados en Veo e Imagen 3.',
-        actionLabel: 'Generar Nuevas Variantes',
-        promptToExecute: 'Generar suite de creativos navideños para MGA México destacando L.O.L. Surprise, Bratz y Miniverse.'
-      }
-    ]
-  },
+function buildBrandAnalytics(seed: DwClientSeed): BrandAnalyticsData {
+  const activeChannels = seed.channels.filter(c => c.spend > 0 || c.sales > 0);
+  const totalSpend = Math.round(activeChannels.reduce((sum, c) => sum + c.spend, 0));
+  const totalRevenue = Math.round(activeChannels.reduce((sum, c) => sum + c.sales, 0));
+  const totalClicks = activeChannels.reduce((sum, c) => sum + c.clicks, 0);
+  const totalImpressions = activeChannels.reduce((sum, c) => sum + c.impressions, 0);
+  const totalConversions = Math.max(1, activeChannels.reduce((sum, c) => sum + c.conversions, 0));
 
-  // 3. Biologic Group / Tree Hut
-  'brand-treehut': {
-    brandId: 'brand-treehut',
-    blendedRoas: 5.75,
-    blendedAcos: 17.39,
-    blendedTacos: 7.8,
-    attributedSales14d: 1890000,
-    totalSpend: 328600,
-    totalRevenue: 1890000,
-    avgCpa: 39.80,
-    avgCtr: 3.92,
-    creativeHealthScore: 89,
-    dwConnected: true,
-    dwLastSync: 'Hoy, 13:18 hrs (MySQL RDS retail_media_dw: Biologic Group)',
-    channels: [
-      {
-        channel: 'Amazon DSP (DSP_AMZ - Tree Hut 593005480091418378)',
-        spend: 185000,
-        roas: 5.90,
-        conversions: 2750,
-        activeCreatives: 6,
-        fatiguedCreatives: 1
-      },
-      {
-        channel: 'Amazon Ads AMS (Biologic Group 2393806983227590)',
-        spend: 143600,
-        roas: 5.55,
-        conversions: 2100,
-        activeCreatives: 4,
-        fatiguedCreatives: 0
-      }
-    ],
-    dwRecords: [
-      {
-        id: 'dw-th-rec-1',
-        date: '2026-11-20',
-        clientDatabase: 'retail_media_dw',
-        advertiserId: 'Tree Hut (593005480091418378)',
-        source: 'DSP_AMZ',
-        dataSourceType: 'CAMPAIGN',
-        campaignName: 'MX_DSP_TreeHut_Scrub_MoroccanRose_Lifestyle',
-        asinOrMla: 'B01B057H7W',
-        impressions: 980000,
-        clicks: 39200,
-        spend: 98000,
-        attributedSales14d: 588000,
-        acos: 16.66,
-        roas: 6.00,
-        cpc: 2.50,
-        topSearchTerms: ['tree hut scrub moroccan rose', 'exfoliante corporal cafe y azucar']
-      }
-    ],
-    creatives: [
-      {
-        id: 'th-perf-1',
-        formatId: 'amz-storefront-header',
-        name: 'Amazon Storefront Header: Ritual Moroccan Rose',
-        channel: 'Amazon Ads',
-        aspectRatio: '3000x600 Header',
-        thumbnailUrl: 'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&q=80',
-        spend: 98000,
-        revenue: 588000,
-        roas: 6.00,
-        ctr: 4.00,
-        cpa: 35.63,
-        impressions: 980000,
-        frequency: 2.2,
-        fatigueScore: 18,
-        status: 'top_performer',
-        winningHook: 'Transforma tu piel en un ritual de spa con auténtico karité y azúcar',
-        recommendedAction: 'Mantener activo y alimentar campañas de DSP con nuevos formatos dinámicos',
-        suggestedPrompt: 'Generar visuales de textura cremosa con granos de azúcar rosada y pétalos de rosa para Tree Hut Storefront.'
-      }
-    ],
-    searchTerms: [
-      {
-        id: 'th-st-1',
-        term: 'tree hut exfoliante corporal moroccan rose',
-        channel: 'Amazon Ads',
-        impressions: 74000,
-        clicks: 8800,
-        ctr: 11.89,
-        roas: 6.25,
-        conversionRate: 15.1,
-        coverageStatus: 'covered',
-        intentCategory: 'problem_solution',
-        suggestedPrompt: 'Reforzar creativos con el término "tree hut exfoliante": destacar textura de azúcar y aroma perdurable.'
-      }
-    ],
-    aiStrategicInsights: [
-      {
-        id: 'th-ins-1',
-        type: 'scale',
-        title: 'Liderazgo en Categoría Body Scrub en Amazon México',
-        description: 'Tree Hut mantiene una cuota de impresiones del 42% en términos de búsqueda de exfoliación corporal con un ACOS de 16.6%.',
-        metricImpact: 'Reasignar excedente presupuestal a la nueva línea Tropic Glow para replicar el éxito de Moroccan Rose.',
-        actionLabel: 'Activar Tropic Glow',
-        promptToExecute: 'Generar creativos para Tree Hut Tropic Glow con estética dorada brillante y aroma a pistache/caramelo.'
-      }
-    ]
-  },
+  const blendedRoas = totalSpend > 0 ? Number((totalRevenue / totalSpend).toFixed(2)) : 4.5;
+  const blendedAcos = totalRevenue > 0 ? Number(((totalSpend / totalRevenue) * 100).toFixed(2)) : 20.0;
+  const avgCtr = totalImpressions > 0 ? Number(((totalClicks / totalImpressions) * 100).toFixed(2)) : 1.85;
+  const avgCpa = Number((totalSpend / totalConversions).toFixed(2));
 
-  // 4. Chicco México
-  'brand-chicco': {
-    brandId: 'brand-chicco',
-    blendedRoas: 6.80,
-    blendedAcos: 14.7,
-    blendedTacos: 6.5,
-    attributedSales14d: 3420000,
-    totalSpend: 502900,
-    totalRevenue: 3420000,
-    avgCpa: 142.00,
-    avgCtr: 3.45,
-    creativeHealthScore: 94,
-    dwConnected: true,
-    dwLastSync: 'Hoy, 13:15 hrs (MySQL RDS retail_media_dw: Chicco Mexico)',
-    channels: [
-      {
-        channel: 'Amazon Ads AMS 1P (Chicco Mexico 1883111734610955)',
-        spend: 320000,
-        roas: 7.10,
-        conversions: 1480,
-        activeCreatives: 8,
-        fatiguedCreatives: 0
-      },
-      {
-        channel: 'Amazon DSP 1P/3P (Chicco 585138744442339961)',
-        spend: 182900,
-        roas: 6.30,
-        conversions: 820,
-        activeCreatives: 4,
-        fatiguedCreatives: 1
-      }
-    ],
-    dwRecords: [
-      {
-        id: 'dw-ch-rec-1',
-        date: '2026-11-20',
-        clientDatabase: 'retail_media_dw',
-        advertiserId: 'Chicco Mexico (1883111734610955)',
-        source: 'AMS_AMZ',
-        dataSourceType: 'CAMPAIGN',
-        campaignName: 'MX_AMS_SP_BravoTrio_TravelSystem_HighIntent',
-        asinOrMla: 'B07D3V7NQP',
-        impressions: 540000,
-        clicks: 18900,
-        spend: 113400,
-        attributedSales14d: 816480,
-        acos: 13.88,
-        roas: 7.20,
-        cpc: 6.00,
-        topSearchTerms: ['carriola chicco bravo trio', 'sistema de viaje para bebe']
-      }
-    ],
-    creatives: [
-      {
-        id: 'ch-perf-1',
-        formatId: 'amz-sbv-16x9',
-        name: 'Sponsored Brands Video: Bravo Trio Travel System Click-In',
-        channel: 'Amazon Ads',
-        aspectRatio: '16:9 Landscape',
-        thumbnailUrl: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80',
-        spend: 113400,
-        revenue: 816480,
-        roas: 7.20,
-        ctr: 3.50,
-        cpa: 76.62,
-        impressions: 540000,
-        frequency: 1.8,
-        fatigueScore: 14,
-        status: 'top_performer',
-        winningHook: 'Seguridad italiana #1: Plegado ultrarrápido con una mano y autoasiento KeyFit 30',
-        recommendedAction: 'Escalar inversión en búsquedas de alta intención para futuros padres',
-        suggestedPrompt: 'Generar video demostrativo de plegado instantáneo con una sola mano de Chicco Bravo Trio.'
-      }
-    ],
-    searchTerms: [
-      {
-        id: 'ch-st-1',
-        term: 'carriola chicco bravo trio travel system',
-        channel: 'Amazon Ads',
-        impressions: 48000,
-        clicks: 5200,
-        ctr: 10.83,
-        roas: 7.50,
-        conversionRate: 8.9,
-        coverageStatus: 'covered',
-        intentCategory: 'problem_solution',
-        suggestedPrompt: 'Crear anuncio enfocado en la calificación #1 de seguridad de Consumer Reports para Chicco Bravo.'
-      }
-    ],
-    aiStrategicInsights: [
-      {
-        id: 'ch-ins-1',
-        type: 'scale',
-        title: 'ROAS Excepcional de 7.2x en Sistemas de Viaje Chicco',
-        description: 'La categoría de carriolas y autoasientos muestra la mayor rentabilidad del portafolio con un ticket promedio de $11,499 MXN.',
-        metricImpact: 'Potencial de incrementar la facturación mensual en +$600,000 MXN mediante campañas de Sponsored Display en páginas de producto competidoras.',
-        actionLabel: 'Diseñar Creativos de Conquista',
-        promptToExecute: 'Generar banners Sponsored Display para Chicco comparando ergonomía y certificaciones de choque.'
-      }
-    ]
-  },
+  const channels: ChannelMetricSummary[] = seed.channels.map(c => ({
+    channel: c.label,
+    spend: Math.round(c.spend),
+    roas: c.spend > 0 ? Number((c.sales / c.spend).toFixed(2)) : 0,
+    conversions: c.conversions,
+    activeCreatives: Math.max(2, Math.min(18, Math.round(c.campaigns / 2))),
+    fatiguedCreatives: c.spend > 150000 ? 1 : 0
+  }));
 
-  // 5. Sarelly Sarelly
-  'brand-sarelly': {
-    brandId: 'brand-sarelly',
-    blendedRoas: 4.88,
-    blendedAcos: 20.49,
-    blendedTacos: 9.8,
-    attributedSales14d: 890000,
-    totalSpend: 182370,
-    totalRevenue: 890000,
-    avgCpa: 82.50,
-    avgCtr: 3.65,
-    creativeHealthScore: 84,
-    dwConnected: true,
-    dwLastSync: 'Hoy, 13:10 hrs (MySQL RDS retail_media_dw: Sarelly MX)',
-    channels: [
-      {
-        channel: 'Amazon Ads AMS (Sarelly MX 584352351621019217)',
-        spend: 110000,
-        roas: 5.10,
-        conversions: 840,
-        activeCreatives: 4,
-        fatiguedCreatives: 0
-      },
-      {
-        channel: 'Amazon DSP (SARELLY SARELLY 2084798537661244)',
-        spend: 72370,
-        roas: 4.55,
-        conversions: 480,
-        activeCreatives: 3,
-        fatiguedCreatives: 1
-      }
-    ],
-    dwRecords: [
-      {
-        id: 'dw-ss-rec-1',
-        date: '2026-11-20',
-        clientDatabase: 'retail_media_dw',
-        advertiserId: 'Sarelly MX (584352351621019217)',
-        source: 'AMS_AMZ',
+  const dwRecords: DWMetricRecord[] = seed.channels
+    .filter(c => c.spend > 0)
+    .map((c, idx) => {
+      const cAcos = c.sales > 0 ? Number(((c.spend / c.sales) * 100).toFixed(1)) : 22.0;
+      const cRoas = c.spend > 0 ? Number((c.sales / c.spend).toFixed(2)) : 0;
+      const cCpc = c.clicks > 0 ? Number((c.spend / c.clicks).toFixed(2)) : 2.5;
+      return {
+        id: `dw-${seed.brandId}-${idx}`,
+        date: '2026-11-30',
+        clientDatabase: seed.dwDatabase,
+        advertiserId: `${seed.brandName} (${c.source})`,
+        source: c.source,
         dataSourceType: 'CAMPAIGN',
-        campaignName: 'MX_AMS_SB_BaguetteBag_FashionEditorial',
-        asinOrMla: 'B0C77KLM90',
-        impressions: 410000,
-        clicks: 14760,
-        spend: 44280,
-        attributedSales14d: 225828,
-        acos: 19.6,
-        roas: 5.10,
-        cpc: 3.00,
-        topSearchTerms: ['bolsa baguette piel vegana', 'sarelly sarelly bolsa']
-      }
-    ],
-    creatives: [
-      {
-        id: 'ss-perf-1',
-        formatId: 'amz-storefront-header',
-        name: 'Amazon Storefront Header: Sarelly Baguette Collection',
-        channel: 'Amazon Ads',
-        aspectRatio: '3000x600 Header',
-        thumbnailUrl: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80',
-        spend: 44280,
-        revenue: 225828,
-        roas: 5.10,
-        ctr: 3.60,
-        cpa: 52.71,
-        impressions: 410000,
-        frequency: 2.4,
-        fatigueScore: 26,
-        status: 'scaling',
-        winningHook: 'Diseño mexicano de autor en piel vegana de nopal libre de crueldad',
-        recommendedAction: 'Rotar estilismo fotográfico cada 3 semanas para preservar engagement',
-        suggestedPrompt: 'Generar composiciones de moda de alto contraste para la bolsa baguette de Sarelly Sarelly.'
-      }
-    ],
-    searchTerms: [
-      {
-        id: 'ss-st-1',
-        term: 'bolsa de hombro mujer diseño de marca mexicana',
-        channel: 'Amazon Ads',
-        impressions: 32000,
-        clicks: 3400,
-        ctr: 10.62,
-        roas: 5.30,
-        conversionRate: 6.8,
-        coverageStatus: 'covered',
-        intentCategory: 'problem_solution',
-        suggestedPrompt: 'Crear anuncio destacando el diseño nacional y la certificación Cruelty-Free de PETA.'
-      }
-    ],
-    aiStrategicInsights: [
-      {
-        id: 'ss-ins-1',
-        type: 'opportunity',
-        title: 'Expansión de Catálogo en Mercado Libre Moda',
-        description: 'Búsquedas de bolsos sustentables crecieron 68% este mes. Apertura de la Tienda Oficial en MELI representará una nueva vía de aceleración.',
-        metricImpact: 'Proyección de +$240,000 MXN en GMV mensual con activación de Brand Ads Header.',
-        actionLabel: 'Generar Headers MELI',
-        promptToExecute: 'Generar Brand Ads Header de 1440x480 para Mercado Libre Moda con bolsos Sarelly Sarelly.'
-      }
-    ]
-  },
+        campaignName: idx === 0 ? seed.topCampaignName : `${seed.brandName.split(' ')[0].toUpperCase()}_${c.source}_AON_2026`,
+        asinOrMla: seed.heroAsin,
+        impressions: c.impressions,
+        clicks: c.clicks,
+        spend: Math.round(c.spend),
+        attributedSales14d: Math.round(c.sales),
+        acos: cAcos,
+        roas: cRoas,
+        cpc: cCpc,
+        topSearchTerms: [seed.topSearchTerm, `${seed.brandName.split(' ')[0].toLowerCase()} tienda oficial`]
+      };
+    });
 
-  // 6. Bachoco (Campi Alimentos)
-  'brand-bachoco': {
-    brandId: 'brand-bachoco',
-    blendedRoas: 4.65,
-    blendedAcos: 21.5,
-    blendedTacos: 9.1,
-    attributedSales14d: 640000,
-    totalSpend: 137600,
-    totalRevenue: 640000,
-    avgCpa: 45.20,
-    avgCtr: 3.20,
-    creativeHealthScore: 82,
-    dwConnected: true,
-    dwLastSync: 'Hoy, 13:05 hrs (MySQL RDS retail_media_dw: MLM Bachoco / Campi)',
-    channels: [
-      {
-        channel: 'Mercado Libre (MLM Bachoco MELI-349607)',
-        spend: 78000,
-        roas: 4.80,
-        conversions: 940,
-        activeCreatives: 4,
-        fatiguedCreatives: 0
-      },
-      {
-        channel: 'Amazon Ads AMS (Campi Alimentos 2614729331169238)',
-        spend: 59600,
-        roas: 4.45,
-        conversions: 680,
-        activeCreatives: 3,
-        fatiguedCreatives: 0
-      }
-    ],
-    dwRecords: [
-      {
-        id: 'dw-bac-rec-1',
-        date: '2026-11-20',
-        clientDatabase: 'retail_media_dw',
-        advertiserId: 'MLM Bachoco (MELI-349607)',
-        source: 'MELI',
-        dataSourceType: 'CAMPAIGN',
-        campaignName: 'MELI_ProductAds_Campi_PerroAdulto_15kg',
-        asinOrMla: 'MLM349607111',
-        impressions: 380000,
-        clicks: 13300,
-        spend: 39900,
-        attributedSales14d: 191520,
-        acos: 20.8,
-        roas: 4.80,
-        cpc: 3.00,
-        topSearchTerms: ['alimento para perro campi 15kg', 'croquetas bachoco envio full']
-      }
-    ],
-    creatives: [
-      {
-        id: 'bac-perf-1',
-        formatId: 'meli-product-carousel',
-        name: 'Mercado Libre Product Ads: Campi Perro Adulto 15kg Envío Full',
-        channel: 'Amazon Ads',
-        aspectRatio: '1:1 Cuadrado',
-        thumbnailUrl: 'https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=600&q=80',
-        spend: 39900,
-        revenue: 191520,
-        roas: 4.80,
-        ctr: 3.50,
-        cpa: 42.45,
-        impressions: 380000,
-        frequency: 2.1,
-        fatigueScore: 19,
-        status: 'top_performer',
-        winningHook: 'Nutrición con proteína de pollo Bachoco. Bulto de 15kg directo a tu puerta con Envío Full',
-        recommendedAction: 'Aumentar bid en palabras clave con término "envío gratis"',
-        suggestedPrompt: 'Generar imagen para Campi Alimentos destacando perro sano corriendo y bulto de 15kg con sello Bachoco.'
-      }
-    ],
-    searchTerms: [
-      {
-        id: 'bac-st-1',
-        term: 'comida para perro bulto grande envio a domicilio',
-        channel: 'Amazon Ads',
-        impressions: 41000,
-        clicks: 3900,
-        ctr: 9.51,
-        roas: 5.10,
-        conversionRate: 12.4,
-        coverageStatus: 'covered',
-        intentCategory: 'problem_solution',
-        suggestedPrompt: 'Crear creativo enfatizando la comodidad de no cargar bultos gracias al envío Full gratis de Mercado Libre.'
-      }
-    ],
-    aiStrategicInsights: [
-      {
-        id: 'bac-ins-1',
-        type: 'opportunity',
-        title: 'Crecimiento de Campi Alimentos en Mercado Libre Full',
-        description: 'La conveniencia del envío a domicilio de bultos pesados genera una tasa de conversión 35% mayor a productos regulares.',
-        metricImpact: 'Escalar presencia en carruseles patrocinados durante ventas especiales para captar +$190,000 MXN en venta mensual.',
-        actionLabel: 'Generar Creativos de Conveniencia',
-        promptToExecute: 'Generar anuncios enfocados en entrega rápida y sin esfuerzo de bultos de alimento para mascotas.'
-      }
-    ]
-  },
+  const topCampRoas = seed.topCampaignSpend > 0 ? Number((seed.topCampaignSales / seed.topCampaignSpend).toFixed(2)) : blendedRoas;
 
-  // 7. Lumière Botanics (Legacy Default)
-  'brand-lumiere': {
-    brandId: 'brand-lumiere',
-    blendedRoas: 4.52,
-    blendedAcos: 22.12,
-    blendedTacos: 9.8,
-    attributedSales14d: 157386,
-    totalSpend: 34820,
-    totalRevenue: 157386,
-    avgCpa: 18.40,
-    avgCtr: 3.28,
-    creativeHealthScore: 78,
-    dwConnected: true,
-    dwLastSync: 'Hoy, 12:45 hrs (Simulated DW)',
-    channels: [
-      {
-        channel: 'Amazon Sponsored Brands',
-        spend: 12500,
-        roas: 4.95,
-        conversions: 410,
-        activeCreatives: 4,
-        fatiguedCreatives: 1
-      },
-      {
-        channel: 'Meta Ads (Advantage+)',
-        spend: 14500,
-        roas: 4.40,
-        conversions: 620,
-        activeCreatives: 4,
-        fatiguedCreatives: 1
-      },
-      {
-        channel: 'Google Ads (Demand Gen)',
-        spend: 7820,
-        roas: 4.10,
-        conversions: 280,
-        activeCreatives: 2,
-        fatiguedCreatives: 0
-      }
-    ],
-    dwRecords: [
-      {
-        id: 'dw-lum-rec-1',
-        date: '2026-11-20',
-        clientDatabase: 'retail_media_dw',
-        advertiserId: 'Lumiere Botanics MX',
-        source: 'AMS_AMZ',
-        dataSourceType: 'CAMPAIGN',
-        campaignName: 'AMS_SBV_GlowSerum_Artic',
-        asinOrMla: 'B09X7K99LM',
-        impressions: 210000,
-        clicks: 8400,
-        spend: 12500,
-        attributedSales14d: 61875,
-        acos: 20.2,
-        roas: 4.95,
-        cpc: 1.48,
-        topSearchTerms: ['serum facial acido hialuronico', 'serum vitamina c y niacinamida']
-      }
-    ],
-    creatives: [
-      {
-        id: 'lum-perf-1',
-        formatId: 'ig-story-vertical',
-        name: 'Glow Serum: Evidencia Clínica 72h',
-        channel: 'Amazon Ads',
-        aspectRatio: '9:16 Vertical',
-        thumbnailUrl: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80',
-        spend: 6420,
-        revenue: 34796,
-        roas: 5.42,
-        ctr: 4.15,
-        cpa: 15.20,
-        impressions: 420000,
-        frequency: 2.1,
-        fatigueScore: 24,
-        status: 'top_performer',
-        winningHook: 'Validación dermatológica: +120% hidratación celular en 72h',
-        recommendedAction: 'Escalar presupuesto +30% y derivar variaciones para Amazon SBV',
-        suggestedPrompt: 'Escalar hook ganador de Lumière Botanics con macro-fotografía de gota de serum y aval dermatológico.'
-      }
-    ],
-    searchTerms: [
-      {
-        id: 'lum-st-1',
-        term: 'serum antiedad con acido hialuronico y peptidos',
-        channel: 'Amazon Ads',
-        impressions: 38200,
-        clicks: 3400,
-        ctr: 8.90,
-        roas: 5.60,
-        conversionRate: 11.4,
-        coverageStatus: 'covered',
-        intentCategory: 'problem_solution',
-        suggestedPrompt: 'Crear anuncio destacando complejo de 5 péptidos biofermentados.'
-      }
-    ],
-    aiStrategicInsights: [
-      {
-        id: 'lum-ins-1',
-        type: 'scale',
-        title: 'Escalamiento en Retail Media para Sérum Celular',
-        description: 'El formato de video en Amazon registra un ROAS de 4.95x con excelente recepción en la audiencia de belleza limpia.',
-        metricImpact: 'Proyección de incremento del 28% en ventas atribuidas con nuevas variaciones generadas.',
-        actionLabel: 'Escalar en Creative Studio',
-        promptToExecute: 'Generar 4 variaciones de Sponsored Brands Video para Lumière Botanics.'
-      }
-    ]
-  }
-};
+  const creatives: CreativePerformanceItem[] = [
+    {
+      id: `${seed.brandId}-perf-1`,
+      formatId: 'fmt-1',
+      name: seed.topCreativeName || `Nano Banana / SBV: ${seed.heroProductName.slice(0, 46)}`,
+      channel: 'Amazon Ads',
+      aspectRatio: '16:9 Landscape',
+      thumbnailUrl: seed.heroImage,
+      spend: Math.round(seed.topCampaignSpend),
+      revenue: Math.round(seed.topCampaignSales),
+      roas: topCampRoas,
+      ctr: avgCtr,
+      cpa: avgCpa,
+      impressions: Math.max(120000, Math.round(totalImpressions * 0.45)),
+      frequency: 2.1,
+      fatigueScore: 18,
+      status: 'top_performer',
+      winningHook: `${seed.heroProductName.slice(0, 52)} — Envío Prime / Full`,
+      recommendedAction: 'Escalar variantes Nano Banana + Imagen 3 con señales del DW',
+      suggestedPrompt: `Escalar hook ganador de ${seed.brandName} para "${seed.topCampaignName}" (${seed.heroAsin}): reforzar beneficios clave y badges Prime / Full.`
+    },
+    {
+      id: `${seed.brandId}-perf-2`,
+      formatId: 'fmt-5',
+      name: `MELI Brand & Product Ads: ${seed.brandName.split(' ')[0]}`,
+      channel: 'Amazon Ads',
+      aspectRatio: '1440x480 / 1:1',
+      thumbnailUrl: seed.heroImage,
+      spend: Math.round(totalSpend * 0.28),
+      revenue: Math.round(totalRevenue * 0.24),
+      roas: Number((blendedRoas * 0.88).toFixed(2)),
+      ctr: Number((avgCtr * 0.85).toFixed(2)),
+      cpa: Number((avgCpa * 1.15).toFixed(2)),
+      impressions: Math.max(85000, Math.round(totalImpressions * 0.25)),
+      frequency: 4.3,
+      fatigueScore: 76,
+      status: 'fatigued',
+      winningHook: `Tienda Oficial ${seed.brandName} — Compra Protegida`,
+      recommendedAction: 'Rotar creatividad con Nano Banana (paleta cálida + urgencia Envío Full)',
+      suggestedPrompt: `Re-generar creativo anti-fatiga para ${seed.brandName} con Nano Banana: agregar distintivo Envío Full Mañana, MSI y alto contraste visual.`
+    }
+  ];
 
-export function generateDefaultAnalyticsForBrand(brand: any): BrandAnalyticsData {
-  const brandName = brand.name || 'Marca';
-  const prod = brand.products && brand.products[0] ? brand.products[0] : null;
-  const prodName = prod ? prod.name : 'Producto Estrella';
-  const heroImg = prod && prod.heroImage ? prod.heroImage : 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80';
-  const asinOrMla = prod?.asin || prod?.mlaId || 'B0REALESTATE';
+  const searchTerms: SearchTermInsight[] = [
+    {
+      id: `${seed.brandId}-st-1`,
+      term: seed.topSearchTerm,
+      channel: 'Amazon Ads',
+      impressions: Math.max(42000, Math.round(totalImpressions * 0.12)),
+      clicks: Math.max(2400, Math.round(totalClicks * 0.14)),
+      ctr: Number(Math.max(4.5, avgCtr * 2.2).toFixed(2)),
+      roas: topCampRoas,
+      conversionRate: 12.4,
+      coverageStatus: 'covered',
+      intentCategory: 'problem_solution',
+      suggestedPrompt: `Crear suite Nano Banana & Imagen 3 orientada al search term "${seed.topSearchTerm}" para ${seed.brandName} (${seed.heroAsin}).`
+    },
+    {
+      id: `${seed.brandId}-st-2`,
+      term: `${seed.brandName.split(' ')[0].toLowerCase()} oferta amazon prime full`,
+      channel: 'Amazon Ads',
+      impressions: Math.max(24000, Math.round(totalImpressions * 0.08)),
+      clicks: Math.max(1400, Math.round(totalClicks * 0.09)),
+      ctr: Number(Math.max(3.8, avgCtr * 1.8).toFixed(2)),
+      roas: Number((blendedRoas * 1.1).toFixed(2)),
+      conversionRate: 9.8,
+      coverageStatus: 'uncovered',
+      intentCategory: 'urgency',
+      suggestedPrompt: `Oportunidad sin cobertura dedicada: generar creativos con código promocional y badge Entrega Mañana para ${seed.brandName}.`
+    }
+  ];
+
+  const aiStrategicInsights: StrategicInsight[] = [
+    {
+      id: `${seed.brandId}-ins-1`,
+      type: 'scale',
+      title: `Escalamiento Data-Driven: ${seed.topCampaignName.slice(0, 38)}`,
+      description: `Campaña líder en ${seed.topCampaignSource} con $${Math.round(seed.topCampaignSales).toLocaleString()} MXN en ventas recientes (ROAS ${topCampRoas}x).`,
+      metricImpact: `Proyección de +28% en ventas atribuidas al desplegar variantes Nano Banana + Veo 10s.`,
+      actionLabel: 'Generar en Studio',
+      promptToExecute: `Generar 12 creativos Retail Media + Video Veo 10s para ${seed.brandName} enfocados en ${seed.heroProductName} (${seed.heroAsin}).`
+    },
+    {
+      id: `${seed.brandId}-ins-2`,
+      type: 'opportunity',
+      title: `Optimización de ACOS (${blendedAcos.toFixed(1)}%) en Retail Media`,
+      description: `Cobertura activa en ${activeChannels.map(c => c.source).join(' + ')} sincronizada con retail_media_dw (${seed.dwLastSync.split('(')[0].trim()}).`,
+      metricImpact: `Reducir ACOS objetivo en 1.8 pts mediante rotación semanal con Nano Banana.`,
+      actionLabel: 'Aplicar Nano Banana',
+      promptToExecute: `Aplicar refinamiento Nano Banana anti-fatiga para ${seed.brandName} destacando ${seed.topSearchTerm} y Envío Full / Prime.`
+    }
+  ];
 
   return {
-    brandId: brand.id,
-    blendedRoas: 5.25,
-    blendedAcos: 19.05,
-    blendedTacos: 8.4,
-    attributedSales14d: 980000,
-    totalSpend: 186600,
-    totalRevenue: 980000,
-    avgCpa: 48.00,
-    avgCtr: 3.75,
-    creativeHealthScore: 86,
+    brandId: seed.brandId,
+    blendedRoas,
+    blendedAcos,
+    blendedTacos: seed.blendedTacos,
+    attributedSales14d: totalRevenue,
+    totalSpend,
+    totalRevenue,
+    avgCpa,
+    avgCtr,
+    creativeHealthScore: seed.creativeHealthScore,
     dwConnected: true,
-    dwLastSync: 'Hoy, sincronización automática (retail_media_dw)',
-    channels: [
-      {
-        channel: 'Amazon Ads (AMS_AMZ)',
-        spend: 112000,
-        roas: 5.50,
-        conversions: 1850,
-        activeCreatives: 6,
-        fatiguedCreatives: 1
-      },
-      {
-        channel: 'Amazon DSP (DSP_AMZ)',
-        spend: 48600,
-        roas: 4.80,
-        conversions: 640,
-        activeCreatives: 4,
-        fatiguedCreatives: 0
-      },
-      {
-        channel: 'Mercado Libre Ads (MELI)',
-        spend: 26000,
-        roas: 5.15,
-        conversions: 420,
-        activeCreatives: 3,
-        fatiguedCreatives: 0
-      }
-    ],
-    dwRecords: [
-      {
-        id: `dw-${brand.id}-rec-1`,
-        date: '2026-11-20',
-        clientDatabase: 'retail_media_dw',
-        advertiserId: `${brandName} MX`,
-        source: 'AMS_AMZ',
-        dataSourceType: 'CAMPAIGN',
-        campaignName: `MX_AMS_SP_${brandName.substring(0, 10)}_TopSales`,
-        asinOrMla: asinOrMla,
-        impressions: 420000,
-        clicks: 16800,
-        spend: 42000,
-        attributedSales14d: 231000,
-        acos: 18.18,
-        roas: 5.50,
-        cpc: 2.50,
-        topSearchTerms: prod?.topConvertingSearchTerms || [`${prodName.toLowerCase()}`, `${brandName.toLowerCase()} oferta`]
-      }
-    ],
-    creatives: [
-      {
-        id: `${brand.id}-perf-1`,
-        formatId: 'amz-sbv-16x9',
-        name: `Sponsored Brands Video: ${prodName}`,
-        channel: 'Amazon Ads',
-        aspectRatio: '16:9 Landscape',
-        thumbnailUrl: heroImg,
-        spend: 42000,
-        revenue: 231000,
-        roas: 5.50,
-        ctr: 4.00,
-        cpa: 22.70,
-        impressions: 420000,
-        frequency: 2.0,
-        fatigueScore: 18,
-        status: 'top_performer',
-        winningHook: `Descubre la excelencia de ${brandName}: ${prod?.uvp || 'Máxima calidad y rendimiento comprobado'}`,
-        recommendedAction: 'Escalar presupuesto en Amazon Search Top-of-Search',
-        suggestedPrompt: `Generar variaciones de alto impacto para ${brandName} centradas en ${prodName} con distintivo de tienda oficial.`
-      }
-    ],
-    searchTerms: [
-      {
-        id: `${brand.id}-st-1`,
-        term: prod?.topConvertingSearchTerms?.[0] || `${prodName.toLowerCase()} comprar en linea`,
-        channel: 'Amazon Ads',
-        impressions: 36000,
-        clicks: 3960,
-        ctr: 11.0,
-        roas: 5.75,
-        conversionRate: 12.5,
-        coverageStatus: 'covered',
-        intentCategory: 'problem_solution',
-        suggestedPrompt: `Crear anuncio enfocado en "${prod?.topConvertingSearchTerms?.[0] || prodName.toLowerCase()}": enfatizar entrega inmediata y garantía oficial.`
-      }
-    ],
-    aiStrategicInsights: [
-      {
-        id: `${brand.id}-insight-1`,
-        type: 'scale',
-        title: `Oportunidad de Escalamiento Retail Media para ${brandName}`,
-        description: `El producto ${prodName} mantiene un ACOS saludable del 18.2% en Amazon y MELI, permitiendo expansión en formatos de video in-feed.`,
-        metricImpact: 'Proyección de incremento del 30% en ventas atribuidas mediante variaciones optimizadas.',
-        actionLabel: 'Escalar en Creative Studio',
-        promptToExecute: `Generar suite de 12 creativos Retail Media para ${brandName} centrados en ${prodName}.`
-      }
-    ]
+    dwLastSync: seed.dwLastSync,
+    channels,
+    dwRecords,
+    creatives,
+    searchTerms,
+    aiStrategicInsights
   };
 }
 
-const STORAGE_KEY = 'gemini_creative_analytics_v2_retail_media';
+const DW_CLIENT_SEEDS: DwClientSeed[] = [
+  {
+    brandId: 'brand-naos',
+    brandName: 'NAOS México (Bioderma)',
+    dwDatabase: 'retail_media_dw (naos)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'MELI-MLM3439496775',
+    heroProductName: 'Bioderma Sensibio Gel Moussant Micelar',
+    heroImage: 'https://m.media-amazon.com/images/I/614QmauZW8L.jpg',
+    topCampaignName: 'AON_DCA_Bio (MELI-711)',
+    topCampaignSpend: 163251,
+    topCampaignSales: 555574,
+    topCampaignSource: 'MELI',
+    topCreativeName: 'Retargeting_DCA • Bioderma Sensibio',
+    topCreativeSource: 'DSP_AMZ',
+    topSearchTerm: 'bioderma sensibio gel moussant micelar',
+    channels: [
+      { source: 'MELI', label: 'Mercado Libre (MELI-711 MLM Bioderma)', spend: 743925, sales: 3091123, impressions: 31411775, clicks: 63925, conversions: 5610, campaigns: 33 },
+      { source: 'AMS_AMZ', label: 'Amazon Ads (NAOS México AMS)', spend: 0, sales: 0, impressions: 0, clicks: 0, conversions: 0, campaigns: 40 }
+    ],
+    blendedTacos: 9.4,
+    creativeHealthScore: 87
+  },
+  {
+    brandId: 'brand-mga',
+    brandName: 'MGA Entertainment México',
+    dwDatabase: 'retail_media_dw (mga)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'B006HC9VZ0',
+    heroProductName: 'Bratz Neon Runway & L.O.L. Surprise! Tweens',
+    heroImage: 'https://m.media-amazon.com/images/I/81ZJpk11aTL.jpg',
+    topCampaignName: 'MGA-Bratz-VIS-PADS',
+    topCampaignSpend: 177925,
+    topCampaignSales: 659520,
+    topCampaignSource: 'MELI',
+    topCreativeName: 'LittleTikes • Video & Display Suite',
+    topCreativeSource: 'DSP_AMZ',
+    topSearchTerm: 'bratz muneca coleccionista lol surprise',
+    channels: [
+      { source: 'AMS_AMZ', label: 'Amazon Ads (MGA ENTERTAINMENT MEXICO)', spend: 325889, sales: 5955414, impressions: 18008290, clicks: 160006, conversions: 12226, campaigns: 106 },
+      { source: 'MELI', label: 'Mercado Libre (MLM_MGAE MELI-916)', spend: 1300089, sales: 4479274, impressions: 168879957, clicks: 287201, conversions: 5929, campaigns: 55 },
+      { source: 'DSP_AMZ', label: 'Amazon DSP (MGA MX)', spend: 215744, sales: 1192879, impressions: 9513540, clicks: 20409, conversions: 2827, campaigns: 5 }
+    ],
+    blendedTacos: 7.8,
+    creativeHealthScore: 93
+  },
+  {
+    brandId: 'brand-bio',
+    brandName: 'Biologic Group (Tree Hut & Water Wipes)',
+    dwDatabase: 'retail_media_dw (bio)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'B007DGRT3K',
+    heroProductName: 'Tree Hut Tropical Mango Shea Sugar Scrub',
+    heroImage: 'https://m.media-amazon.com/images/I/61Ra-FXLexL.jpg',
+    topCampaignName: 'Tree Hut_PYW_AON_2026_CONV_AMZ_REC',
+    topCampaignSpend: 44778,
+    topCampaignSales: 491786,
+    topCampaignSource: 'DSP_AMZ',
+    topCreativeName: 'WW_RECs_AON_2026_B0GR1STFRB',
+    topCreativeSource: 'DSP_AMZ',
+    topSearchTerm: 'tree hut shea sugar scrub waterwipes',
+    channels: [
+      { source: 'AMS_AMZ', label: 'Amazon Ads (Biologic Group S.A de C.V.)', spend: 479154, sales: 3704578, impressions: 8976394, clicks: 101863, conversions: 14922, campaigns: 162 },
+      { source: 'DSP_AMZ', label: 'Amazon DSP (Tree Hut / Water Wipes)', spend: 153778, sales: 1743655, impressions: 11002574, clicks: 24154, conversions: 6448, campaigns: 8 }
+    ],
+    blendedTacos: 7.4,
+    creativeHealthScore: 91
+  },
+  {
+    brandId: 'brand-chicco',
+    brandName: 'Chicco México (Artsana)',
+    dwDatabase: 'retail_media_dw (chicco)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'B09TDTR3NG',
+    heroProductName: 'Chicco Carriola Modular Bravo Primo 3 en 1',
+    heroImage: 'https://m.media-amazon.com/images/I/61Ip80tavcL.jpg',
+    topCampaignName: 'CHICCO_AON_2026_CONV_AMZ_MIX',
+    topCampaignSpend: 80045,
+    topCampaignSales: 1643314,
+    topCampaignSource: 'DSP_AMZ',
+    topCreativeName: 'CHICCO_RECs_AON_10_2026_Silla-PollyArmonia',
+    topCreativeSource: 'DSP_AMZ',
+    topSearchTerm: 'carriola chicco bravo primo autoasiento myfit',
+    channels: [
+      { source: 'AMS_AMZ', label: 'Amazon Ads (Chicco Mexico 1P/3P)', spend: 222966, sales: 3508855, impressions: 4649957, clicks: 30235, conversions: 1915, campaigns: 132 },
+      { source: 'DSP_AMZ', label: 'Amazon DSP (Chicco 1P/3P)', spend: 116103, sales: 2015949, impressions: 3494558, clicks: 5147, conversions: 1319, campaigns: 4 }
+    ],
+    blendedTacos: 5.9,
+    creativeHealthScore: 95
+  },
+  {
+    brandId: 'brand-sarelly',
+    brandName: 'Sarelly Sarelly (Creativo Lab)',
+    dwDatabase: 'retail_media_dw (sarelly)',
+    dwLastSync: '2026-11-29 (CDC Live RDS MySQL)',
+    heroAsin: 'B0FJVG6WYW',
+    heroProductName: 'SARELLY Máscara Volume Horse & Long Cow Lashes',
+    heroImage: 'https://m.media-amazon.com/images/I/61EEiV2B-rL.jpg',
+    topCampaignName: 'SarellySarelly_AON_2026_CONV_AMZ_REC',
+    topCampaignSpend: 185608,
+    topCampaignSales: 1108119,
+    topCampaignSource: 'DSP_AMZ',
+    topSearchTerm: 'sarelly mascara de pestanas waterproof',
+    channels: [
+      { source: 'AMS_AMZ', label: 'Amazon Ads (Sarelly MX)', spend: 255683, sales: 1524695, impressions: 8920384, clicks: 68082, conversions: 4805, campaigns: 57 },
+      { source: 'DSP_AMZ', label: 'Amazon DSP (SARELLY SARELLY)', spend: 219902, sales: 1314769, impressions: 4877951, clicks: 12078, conversions: 3991, campaigns: 3 }
+    ],
+    blendedTacos: 10.2,
+    creativeHealthScore: 88
+  },
+  {
+    brandId: 'brand-bachoco',
+    brandName: 'Bachoco (Campi Alimentos)',
+    dwDatabase: 'retail_media_dw (bachoco)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'B01G8AOBKK',
+    heroProductName: 'CanPro CAMPI Croquetas Perro Adulto 25kg',
+    heroImage: 'https://m.media-amazon.com/images/I/71ER0mM2arL.jpg',
+    topCampaignName: 'STV_Video_PureNutrition-y-Marca_AWA_2026',
+    topCampaignSpend: 68252,
+    topCampaignSales: 310966,
+    topCampaignSource: 'MELI',
+    topCreativeName: 'BrandAds_Campi_Automatic_10_2026',
+    topCreativeSource: 'MELI',
+    topSearchTerm: 'croquetas campi 25kg patas de pollo bachoco',
+    channels: [
+      { source: 'MELI', label: 'Mercado Libre (MLM Bachoco MELI-349607)', spend: 361780, sales: 1295397, impressions: 14079339, clicks: 26325, conversions: 2462, campaigns: 26 },
+      { source: 'AMS_AMZ', label: 'Amazon Ads (Campi Alimentos)', spend: 14655, sales: 17023, impressions: 143917, clicks: 744, conversions: 48, campaigns: 8 },
+      { source: 'DSP_AMZ', label: 'Amazon DSP (CAMPI)', spend: 10288, sales: 1460, impressions: 426839, clicks: 681, conversions: 6, campaigns: 1 }
+    ],
+    blendedTacos: 9.1,
+    creativeHealthScore: 83
+  },
+  {
+    brandId: 'brand-nintendo',
+    brandName: 'Nintendo LATAM (Latamel)',
+    dwDatabase: 'retail_media_dw (nintendo MX)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'B0BJSYZG2X',
+    heroProductName: 'Super Mario Party™ Jamboree + Switch OLED',
+    heroImage: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80',
+    topCampaignName: 'HS_Nintendo_Black_nov_26 (MX)',
+    topCampaignSpend: 215400,
+    topCampaignSales: 3890000,
+    topCampaignSource: 'MELI',
+    topSearchTerm: 'nintendo switch oled super mario party jamboree',
+    channels: [
+      { source: 'MELI', label: 'Mercado Libre MX (Latamel MELI-472192)', spend: 411752, sales: 6842000, impressions: 19733478, clicks: 90687, conversions: 3420, campaigns: 38 },
+      { source: 'AMS_AMZ', label: 'Amazon Ads (Latamel Distribuidora)', spend: 43154, sales: 1157737, impressions: 5025789, clicks: 42327, conversions: 1377, campaigns: 31 },
+      { source: 'DSP_AMZ', label: 'Amazon DSP MX (Nintendo)', spend: 69368, sales: 1383204, impressions: 6362418, clicks: 26239, conversions: 1538, campaigns: 9 }
+    ],
+    blendedTacos: 5.5,
+    creativeHealthScore: 96
+  },
+  {
+    brandId: 'brand-littmann',
+    brandName: 'Littmann (3M México)',
+    dwDatabase: 'retail_media_dw (littmann)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'B000F4OYEE',
+    heroProductName: '3M Littmann Estetoscopio Master Cardiology',
+    heroImage: 'https://m.media-amazon.com/images/I/61F3AwVg-tL.jpg',
+    topCampaignName: 'MG | SP | M | KW | Branded | Littmann | Classic III',
+    topCampaignSpend: 82396,
+    topCampaignSales: 1944741,
+    topCampaignSource: 'AMS_AMZ',
+    topCreativeName: 'Littmann_RecPersonalizado_CardiologyIV',
+    topCreativeSource: 'DSP_AMZ',
+    topSearchTerm: 'estetoscopio littmann classic iii cardiology iv',
+    channels: [
+      { source: 'AMS_AMZ', label: 'Amazon Ads (3M Mexico AMS)', spend: 193163, sales: 4179011, impressions: 3020229, clicks: 35054, conversions: 1835, campaigns: 85 },
+      { source: 'MELI', label: 'Mercado Libre (MLM_3M_Littman)', spend: 102872, sales: 853388, impressions: 524041, clicks: 6484, conversions: 337, campaigns: 3 },
+      { source: 'DSP_AMZ', label: 'Amazon DSP (Littmann)', spend: 88776, sales: 432154, impressions: 1922314, clicks: 8283, conversions: 182, campaigns: 3 }
+    ],
+    blendedTacos: 6.4,
+    creativeHealthScore: 94
+  },
+  {
+    brandId: 'brand-bose',
+    brandName: 'Bose México',
+    dwDatabase: 'retail_media_dw (bose)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'B0D6W8GSL3',
+    heroProductName: 'Bose SoundLink Flex & QuietComfort Wireless',
+    heroImage: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+    topCampaignName: 'BOSE_Wearables_AON_2026_CONV_AMZ_MIX',
+    topCampaignSpend: 91830,
+    topCampaignSales: 5140221,
+    topCampaignSource: 'DSP_AMZ',
+    topSearchTerm: 'bose quietcomfort audifonos bocina soundlink',
+    channels: [
+      { source: 'AMS_AMZ', label: 'Amazon Ads (Bose AMS)', spend: 101214, sales: 2664685, impressions: 787257, clicks: 9727, conversions: 748, campaigns: 48 },
+      { source: 'DSP_AMZ', label: 'Amazon DSP (BOSE MX)', spend: 129563, sales: 5488005, impressions: 3955426, clicks: 11358, conversions: 1593, campaigns: 7 }
+    ],
+    blendedTacos: 4.8,
+    creativeHealthScore: 97
+  },
+  {
+    brandId: 'brand-duracell',
+    brandName: 'Duracell México',
+    dwDatabase: 'retail_media_dw (duracell)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'B010DPDLKC',
+    heroProductName: 'Duracell Copper Pilas Alcalinas Multipack',
+    heroImage: 'https://images.unsplash.com/photo-1619641805634-98e82914084c?auto=format&fit=crop&w=800&q=80',
+    topCampaignName: 'Duracell_Influencers PV & AMS TopTerms',
+    topCampaignSpend: 112227,
+    topCampaignSales: 498000,
+    topCampaignSource: 'AMS_AMZ',
+    topSearchTerm: 'pilas duracell aa aaa multipack amazon',
+    channels: [
+      { source: 'AMS_AMZ', label: 'Amazon Ads (Ddi Batteries Mexico)', spend: 286219, sales: 1264745, impressions: 964514, clicks: 15140, conversions: 4521, campaigns: 134 },
+      { source: 'DSP_AMZ', label: 'Amazon DSP (Duracell)', spend: 237541, sales: 1111906, impressions: 8376221, clicks: 19323, conversions: 4724, campaigns: 5 }
+    ],
+    blendedTacos: 11.2,
+    creativeHealthScore: 84
+  },
+  {
+    brandId: 'brand-beckmann',
+    brandName: 'Dr. Beckmann (Bekax)',
+    dwDatabase: 'retail_media_dw (beckmann)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'B084H5H7V4',
+    heroProductName: 'Dr. Beckmann Súper Blanco & Limpia Lavadoras',
+    heroImage: 'https://images.unsplash.com/photo-1583947215259-38e31be8751f?auto=format&fit=crop&w=800&q=80',
+    topCampaignName: 'Dr Beckmann_AON_2026_CONV_AMZ_MIX',
+    topCampaignSpend: 13631,
+    topCampaignSales: 275502,
+    topCampaignSource: 'DSP_AMZ',
+    topSearchTerm: 'dr beckmann limpia lavadoras blanqueador',
+    channels: [
+      { source: 'AMS_AMZ', label: 'Amazon Ads (Corporacion Bekax)', spend: 53595, sales: 265341, impressions: 670171, clicks: 9412, conversions: 2683, campaigns: 33 },
+      { source: 'DSP_AMZ', label: 'Amazon DSP (Dr Beckmann)', spend: 13631, sales: 275502, impressions: 485942, clicks: 452, conversions: 2800, campaigns: 2 },
+      { source: 'MELI', label: 'Mercado Libre (BEKAX CORPORACION)', spend: 15669, sales: 105817, impressions: 1258553, clicks: 5108, conversions: 526, campaigns: 8 }
+    ],
+    blendedTacos: 8.6,
+    creativeHealthScore: 90
+  },
+  {
+    brandId: 'brand-luckyly',
+    brandName: 'Luckyly México',
+    dwDatabase: 'retail_media_dw (luckyly)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'B0CGQ5G3SV',
+    heroProductName: 'LuckyLy Termo Inoxidable & Taza Regalo 500ml',
+    heroImage: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=800&q=80',
+    topCampaignName: 'Luckyly_AON_2026_CONV_AMZ_REC',
+    topCampaignSpend: 17425,
+    topCampaignSales: 215232,
+    topCampaignSource: 'DSP_AMZ',
+    topSearchTerm: 'termo luckyly acero inoxidable tazas regalo',
+    channels: [
+      { source: 'AMS_AMZ', label: 'Amazon Ads (LuckyLy)', spend: 100631, sales: 394214, impressions: 13925219, clicks: 60935, conversions: 937, campaigns: 437 },
+      { source: 'MELI', label: 'Mercado Libre (TS_LuckyLy MELI-3354)', spend: 67977, sales: 236874, impressions: 11178933, clicks: 24917, conversions: 355, campaigns: 31 },
+      { source: 'DSP_AMZ', label: 'Amazon DSP (Luckyly / Luckman)', spend: 24930, sales: 251808, impressions: 1066387, clicks: 3738, conversions: 593, campaigns: 3 }
+    ],
+    blendedTacos: 10.9,
+    creativeHealthScore: 86
+  },
+  {
+    brandId: 'brand-msa',
+    brandName: 'MSA de México (Safety)',
+    dwDatabase: 'retail_media_dw (msa)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'MELI-MLM4196860050',
+    heroProductName: 'Casco Seguridad MSA V-Gard H1 + Barbiquejo',
+    heroImage: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80',
+    topCampaignName: 'MSA-Security-REN-PADS',
+    topCampaignSpend: 1326,
+    topCampaignSales: 19566,
+    topCampaignSource: 'MELI',
+    topSearchTerm: 'casco seguridad msa v-gard h1 barbiquejo',
+    channels: [
+      { source: 'MELI', label: 'Mercado Libre (MSA de Mexico MELI-1176559)', spend: 4535, sales: 67497, impressions: 349463, clicks: 1067, conversions: 97, campaigns: 7 }
+    ],
+    blendedTacos: 5.2,
+    creativeHealthScore: 91
+  },
+  {
+    brandId: 'brand-vasconia',
+    brandName: 'Grupo Vasconia (Ekco & Presto)',
+    dwDatabase: 'retail_media_dw (vasconia)',
+    dwLastSync: '2026-11-30 (CDC Live RDS MySQL)',
+    heroAsin: 'B0C1PS9XCZ',
+    heroProductName: 'Vasconia Batería Urban 11 Pzas + Ekco Olla Express',
+    heroImage: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80',
+    topCampaignName: 'Ekco_OllaExpress_AON_2026_CONV_AMZ_REC',
+    topCampaignSpend: 14147,
+    topCampaignSales: 176181,
+    topCampaignSource: 'DSP_AMZ',
+    topSearchTerm: 'bateria cocina vasconia olla express ekco',
+    channels: [
+      { source: 'DSP_AMZ', label: 'Amazon DSP (Presto / Vasconia / Ekco)', spend: 93536, sales: 674532, impressions: 5423634, clicks: 18956, conversions: 915, campaigns: 10 }
+    ],
+    blendedTacos: 8.8,
+    creativeHealthScore: 89
+  },
+  {
+    brandId: 'brand-3m',
+    name_ignore: undefined,
+    brandName: '3M MX (Scotch-Brite / Post-it / Command)',
+    dwDatabase: 'retail_media_dw (3m_mx)',
+    dwLastSync: '2026-11-30 (RDS Multi-División MX)',
+    heroAsin: 'B07519X42Q',
+    heroProductName: '3M Command Tiras + Scotch-Brite Cero Rayaduras',
+    heroImage: 'https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&fit=crop&w=800&q=80',
+    topCampaignName: '3M_MX_Consumer_Command_ScotchBrite_AON',
+    topCampaignSpend: 98400,
+    topCampaignSales: 688800,
+    topCampaignSource: 'AMS_AMZ',
+    topSearchTerm: 'tiras command 3m scotch brite cero rayas',
+    channels: [
+      { source: 'AMS_AMZ', label: 'Amazon Ads (3M Divisiones MX)', spend: 145000, sales: 986000, impressions: 4200000, clicks: 38500, conversions: 2890, campaigns: 42 },
+      { source: 'DSP_AMZ', label: 'Amazon DSP (Command & Post-it)', spend: 68000, sales: 442000, impressions: 3100000, clicks: 12400, conversions: 1120, campaigns: 6 },
+      { source: 'MELI', label: 'Mercado Libre (3M Oficial MX)', spend: 42000, sales: 268800, impressions: 2800000, clicks: 14200, conversions: 780, campaigns: 12 }
+    ],
+    blendedTacos: 8.1,
+    creativeHealthScore: 90
+  } as DwClientSeed & { name_ignore?: undefined },
+  {
+    brandId: 'brand-roku',
+    brandName: 'Roku LATAM',
+    dwDatabase: 'Postgres Amazon-Ads (meli_campaigns)',
+    dwLastSync: '2026-11-30 (PostgreSQL data-macarta)',
+    heroAsin: 'MELI-2093',
+    heroProductName: 'Roku Streaming Stick 4K & Express Full HD',
+    heroImage: 'https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=800&q=80',
+    topCampaignName: 'ROKU_MX_AR_CL_CO_ProductAds_AON',
+    topCampaignSpend: 124500,
+    topCampaignSales: 796800,
+    topCampaignSource: 'MELI',
+    topSearchTerm: 'roku streaming stick 4k express mercado libre',
+    channels: [
+      { source: 'MELI', label: 'Mercado Libre LATAM (MX, AR, CL, CO)', spend: 186000, sales: 1190400, impressions: 8450000, clicks: 41200, conversions: 1480, campaigns: 16 }
+    ],
+    blendedTacos: 7.9,
+    creativeHealthScore: 89
+  }
+];
+
+export const DEFAULT_ANALYTICS: Record<string, BrandAnalyticsData> = Object.fromEntries(
+  DW_CLIENT_SEEDS.map(seed => [seed.brandId, buildBrandAnalytics(seed)])
+);
+
+export function generateDefaultAnalyticsForBrand(brand: any): BrandAnalyticsData {
+  if (DEFAULT_ANALYTICS[brand.id]) {
+    return DEFAULT_ANALYTICS[brand.id];
+  }
+  const prod = brand.products?.[0];
+  return buildBrandAnalytics({
+    brandId: brand.id,
+    brandName: brand.name || 'Cliente Retail Media',
+    dwDatabase: `retail_media_dw (${brand.id.replace('brand-', '')})`,
+    dwLastSync: 'Hoy, sincronización automática',
+    heroAsin: prod?.asin || prod?.mlaId || 'B0RETAILMX',
+    heroProductName: prod?.name || 'Producto Estrella',
+    heroImage: prod?.heroImage || 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80',
+    topCampaignName: `${(brand.name || 'BRAND').split(' ')[0].toUpperCase()}_AON_RETAIL_2026`,
+    topCampaignSpend: 42000,
+    topCampaignSales: 231000,
+    topCampaignSource: 'AMS_AMZ',
+    topSearchTerm: prod?.topConvertingSearchTerms?.[0] || `${(brand.name || 'producto').toLowerCase()} tienda oficial`,
+    channels: [
+      { source: 'AMS_AMZ', label: 'Amazon Ads (AMS_AMZ)', spend: 112000, sales: 616000, impressions: 2800000, clicks: 28000, conversions: 1850, campaigns: 14 },
+      { source: 'MELI', label: 'Mercado Libre Ads (MELI)', spend: 48000, sales: 249600, impressions: 1950000, clicks: 15400, conversions: 640, campaigns: 6 }
+    ],
+    blendedTacos: 8.5,
+    creativeHealthScore: 86
+  });
+}
+
+const STORAGE_KEY = 'gemini_creative_analytics_v3_all_clients';
 
 export const loadStoredAnalytics = (): Record<string, BrandAnalyticsData> => {
   if (typeof window === 'undefined') return DEFAULT_ANALYTICS;
@@ -934,7 +572,7 @@ export const loadStoredAnalytics = (): Record<string, BrandAnalyticsData> => {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_ANALYTICS;
     const parsed = JSON.parse(raw);
-    return { ...DEFAULT_ANALYTICS, ...parsed };
+    return { ...parsed, ...DEFAULT_ANALYTICS };
   } catch (err) {
     console.error('Error loading analytics from storage:', err);
     return DEFAULT_ANALYTICS;

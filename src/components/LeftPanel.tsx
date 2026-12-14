@@ -102,40 +102,63 @@ export const LeftPanel: React.FC<LeftPanelProps> = ({
               className="w-full px-3 py-2 rounded-xl bg-[#1e1f20] border border-[#3c4043] text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 font-mono transition"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="text-[10px] text-gray-400 font-medium">Clientes Activos:</span>
-            {brands.slice(0, 5).map((b) => {
-              const isSelected = brandContext?.id === b.id;
-              return (
-                <button
-                  key={b.id}
-                  type="button"
-                  onClick={() => {
-                    setUrlContext(`https://${b.domain}`);
-                    if (onSelectBrandId) onSelectBrandId(b.id);
-                  }}
-                  className={`text-[10px] px-2 py-0.5 rounded-md font-medium transition flex items-center space-x-1 ${
-                    isSelected
-                      ? 'bg-blue-600/30 text-blue-300 border border-blue-500/40 shadow-sm'
-                      : 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 border border-white/5'
-                  }`}
-                  title={`Cargar ${b.name}`}
-                >
-                  <span>{b.name.split(' ')[0]}</span>
-                </button>
-              );
-            })}
-            {onOpenNewClientModal && (
-              <button
-                type="button"
-                onClick={onOpenNewClientModal}
-                className="text-[10px] px-2 py-0.5 rounded-md bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 font-medium flex items-center space-x-1 transition"
-                title="Registrar Nuevo Cliente en Vault"
+          <div className="space-y-1.5 pt-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] text-gray-400 font-medium shrink-0">
+                Clientes DW ({brands.length}):
+              </span>
+              <select
+                value={brandContext?.id || brands[0]?.id || ''}
+                onChange={(e) => {
+                  const found = brands.find(b => b.id === e.target.value);
+                  if (found) {
+                    setUrlContext(`https://${found.domain}`);
+                    if (onSelectBrandId) onSelectBrandId(found.id);
+                  }
+                }}
+                className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#1e1f20] border border-[#3c4043] text-[11px] font-semibold text-blue-300 focus:outline-none focus:border-blue-500 cursor-pointer"
               >
-                <Plus className="w-2.5 h-2.5" />
-                <span>Nuevo Cliente</span>
-              </button>
-            )}
+                {brands.map((b) => (
+                  <option key={b.id} value={b.id} className="bg-[#18191c] text-white">
+                    {b.name} ({b.domain})
+                  </option>
+                ))}
+              </select>
+              {onOpenNewClientModal && (
+                <button
+                  type="button"
+                  onClick={onOpenNewClientModal}
+                  className="text-[10px] px-2 py-1 rounded-md bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 font-medium flex items-center space-x-1 transition shrink-0"
+                  title="Registrar Nuevo Cliente en Vault"
+                >
+                  <Plus className="w-2.5 h-2.5" />
+                  <span>Nuevo</span>
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              {brands.slice(0, 6).map((b) => {
+                const isSelected = brandContext?.id === b.id;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => {
+                      setUrlContext(`https://${b.domain}`);
+                      if (onSelectBrandId) onSelectBrandId(b.id);
+                    }}
+                    className={`text-[10px] px-2 py-0.5 rounded-md font-medium transition ${
+                      isSelected
+                        ? 'bg-blue-600/30 text-blue-300 border border-blue-500/40 shadow-sm'
+                        : 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 border border-white/5'
+                    }`}
+                    title={`Cargar ${b.name}`}
+                  >
+                    {b.name.split(' ')[0]}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Check if typed URL belongs to an unregistered client */}

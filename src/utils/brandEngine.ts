@@ -1,4 +1,4 @@
-import { CreativeFormat, VideoSpec, FullBrandContext } from '../types';
+import { CreativeFormat, VideoSpec, FullBrandContext, BrandAnalyticsData, ClientSweepResult, GenerationModelId } from '../types';
 
 export interface BrandProfile {
   name: string;
@@ -57,13 +57,13 @@ const INDUSTRY_PHOTOS: Record<string, { v1: string[]; v2: string[] }> = {
       "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&h=1500&q=80"  // Linen flatlay
     ],
     v2: [
-      "https://images.unsplash.com/photo-1608248597359-598284534720?auto=format&fit=crop&w=1080&q=80", // Warm amber aesthetic bottle
-      "https://images.unsplash.com/photo-1512290900672-1f4a97491d90?auto=format&fit=crop&w=1080&h=1920&q=80", // Model smiling in golden hour sunset
+      "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=1080&q=80", // Warm amber aesthetic bottle
+      "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=1080&h=1920&q=80", // Model smiling in golden hour sunset
       "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1080&h=1920&q=80", // Warm UGC application
       "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=1080&h=1920&q=80", // Botanical warm lab
       "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=1080&h=1350&q=80", // Warm terra-cotta aesthetic
-      "https://images.unsplash.com/photo-1608248597359-598284534720?auto=format&fit=crop&w=600&h=500&q=80", // Golden glowing banner
-      "https://images.unsplash.com/photo-1512290900672-1f4a97491d90?auto=format&fit=crop&w=1456&h=180&q=80", // Wide golden sunset banner
+      "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=600&h=500&q=80", // Golden glowing banner
+      "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=1456&h=180&q=80", // Wide golden sunset banner
       "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&h=1200&q=80", // Golden radiance halfpage
       "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?auto=format&fit=crop&w=1200&h=628&q=80", // Sunbeam luxury setting
       "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=1080&h=1080&q=80", // Warm honey glow texture
@@ -76,7 +76,7 @@ const INDUSTRY_PHOTOS: Record<string, { v1: string[]; v2: string[] }> = {
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1080&q=80", // Red athletic sneaker
       "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1080&h=1920&q=80", // Fashion model vertical
       "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=1080&h=1920&q=80", // Sneaker macro
-      "https://images.unsplash.com/photo-1483721074573-586540da5703?auto=format&fit=crop&w=1080&h=1920&q=80", // Runner athlete
+      "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1080&h=1920&q=80", // Runner athlete
       "https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=1080&h=1350&q=80", // Black sneaker pedestal
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&h=500&q=80", // Clean display shoe
       "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=1456&h=180&q=80", // Horizontal running shoes
@@ -89,7 +89,7 @@ const INDUSTRY_PHOTOS: Record<string, { v1: string[]; v2: string[] }> = {
     v2: [
       "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?auto=format&fit=crop&w=1080&q=80", // Golden sunset sneaker
       "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=1080&h=1920&q=80", // Athlete smiling sunset
-      "https://images.unsplash.com/photo-1483721074573-586540da5703?auto=format&fit=crop&w=1080&h=1920&q=80", // Golden hour runner
+      "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1080&h=1920&q=80", // Golden hour runner
       "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1080&h=1920&q=80", // High energy workout warm
       "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=1080&h=1350&q=80", // Warm sunlight shoe
       "https://images.unsplash.com/photo-1607522370275-f14206abe5d3?auto=format&fit=crop&w=600&h=500&q=80", // Warm banner shoe
@@ -690,6 +690,7 @@ export function generateDynamicCreatives(brand: BrandProfile): { creatives: Crea
     const ctrV2 = Number((ctrV1 + 1.25).toFixed(2));
     return {
       ...c,
+      productHeroImage: activeProd?.heroImage,
       predictiveScoreV1: baseScore,
       predictiveScoreV2: scoreV2,
       predictedRoasV1: roasV1,
@@ -724,4 +725,107 @@ export function generateDynamicCreatives(brand: BrandProfile): { creatives: Crea
   };
 
   return { creatives: scoredCreatives, video: scoredVideo };
+}
+
+export const ALL_GENERATION_MODELS: GenerationModelId[] = [
+  'gemini_2_flash',
+  'nano_banana',
+  'imagen_3',
+  'google_veo'
+];
+
+/**
+ * Ejecuta el barrido completo de generación agéntica para un cliente conectado,
+ * calibrando las proyecciones con sus métricas reales del Data Warehouse.
+ */
+export function runClientSweep(
+  brand: FullBrandContext,
+  analyticsData?: BrandAnalyticsData,
+  models: GenerationModelId[] = ALL_GENERATION_MODELS,
+  selectedProductId?: string
+): ClientSweepResult {
+  const profile = brandContextToProfile(brand, selectedProductId);
+  const { creatives, video } = generateDynamicCreatives(profile);
+  const heroProd = brand.products.find(p => p.activeForAds) || brand.products[0];
+
+  const histRoas = analyticsData?.blendedRoas || 4.8;
+  const histAcos = analyticsData?.blendedAcos || Number((100 / Math.max(1, histRoas)).toFixed(1));
+  const dwRecords = analyticsData?.dwRecords || [];
+  const dwSources = Array.from(new Set(dwRecords.map(r => r.source))) as ('AMS_AMZ' | 'DSP_AMZ' | 'MELI')[];
+  const fallbackSources: ('AMS_AMZ' | 'DSP_AMZ' | 'MELI')[] = dwSources.length > 0
+    ? dwSources
+    : (brand.platformConnections || [])
+        .filter(p => p.status === 'connected' && (p.platform === 'amazon_ads' || p.platform === 'meli_ads'))
+        .map(p => p.platform === 'meli_ads' ? 'MELI' : 'AMS_AMZ');
+
+  // Calibrar predictive ROAS y target ACOS con la línea base real del cliente en el DW
+  const calibratedCreatives = creatives.map((c, idx) => {
+    const anchor = Math.min(24, Math.max(3.6, histRoas));
+    const v1 = Number((anchor * (0.94 + (idx % 4) * 0.04)).toFixed(2));
+    const v2 = Number((v1 * 1.18).toFixed(2));
+    const tAcos = Number(Math.max(4.5, Math.min(26, 100 / Math.max(1.5, v2))).toFixed(1));
+    return {
+      ...c,
+      historicalRoas: histRoas,
+      targetAcos: tAcos,
+      predictedRoasV1: v1,
+      predictedRoasV2: v2,
+      model: (models.includes('nano_banana') && (idx >= 6 || !models.includes('imagen_3')))
+        ? 'Nano Banana' as const
+        : 'Imagen 3' as const
+    };
+  });
+
+  const avgPredictiveScore = Math.round(
+    calibratedCreatives.reduce((s, c) => s + (c.predictiveScoreV2 || 95), 0) / calibratedCreatives.length
+  );
+  const avgPredictedRoas = Number(
+    (calibratedCreatives.reduce((s, c) => s + (c.predictedRoasV2 || histRoas), 0) / calibratedCreatives.length).toFixed(2)
+  );
+  const targetAcos = Number((100 / Math.max(1, avgPredictedRoas)).toFixed(1));
+
+  return {
+    brandId: brand.id,
+    brandName: brand.name,
+    domain: brand.domain,
+    industry: brand.industry,
+    dwDatabase: dwRecords[0]?.clientDatabase || `retail_media_dw (${brand.id.replace('brand-', '')})`,
+    dwSources: fallbackSources.length > 0 ? fallbackSources : ['AMS_AMZ', 'MELI'],
+    dwMaxDate: dwRecords[0]?.date || '2026-11-30',
+    historicalSpend: analyticsData?.totalSpend || 0,
+    historicalSales: analyticsData?.totalRevenue || 0,
+    historicalRoas: histRoas,
+    historicalAcos: histAcos,
+    heroProductName: heroProd?.name || brand.name,
+    heroAsinOrMla: heroProd?.asin || heroProd?.mlaId || 'B0RETAILMX',
+    heroProductImage: heroProd?.heroImage || calibratedCreatives[0].imageUrlV2,
+    modelsExecuted: models,
+    creatives: calibratedCreatives,
+    video: {
+      ...video,
+      predictedRoasV1: Number((histRoas * 1.02).toFixed(2)),
+      predictedRoasV2: Number((histRoas * 1.24).toFixed(2))
+    },
+    nanoBananaVariantsCount: models.includes('nano_banana') ? calibratedCreatives.length : 0,
+    imagen3Count: models.includes('imagen_3') ? calibratedCreatives.filter(c => c.model === 'Imagen 3').length : 0,
+    veoCount: models.includes('google_veo') ? 1 : 0,
+    avgPredictiveScore,
+    avgPredictedRoas,
+    targetAcos,
+    topSearchTerm: analyticsData?.searchTerms?.[0]?.term || heroProd?.topConvertingSearchTerms?.[0] || brand.name,
+    topCampaignName: dwRecords[0]?.campaignName || `${brand.name.split(' ')[0].toUpperCase()}_AON_2026`,
+    completedAt: new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+    status: 'completed'
+  };
+}
+
+/**
+ * Ejecuta un barrido completo sobre todos los clientes conectados usando todos los modelos disponibles.
+ */
+export function runPortfolioSweep(
+  brands: FullBrandContext[],
+  analyticsMap: Record<string, BrandAnalyticsData>,
+  models: GenerationModelId[] = ALL_GENERATION_MODELS
+): ClientSweepResult[] {
+  return brands.map((brand) => runClientSweep(brand, analyticsMap[brand.id], models));
 }
